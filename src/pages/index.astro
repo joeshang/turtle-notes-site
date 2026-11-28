@@ -36,7 +36,7 @@ import { products, webClipper } from '../data/site';
       <p class="product-description">龙龟笔记 · {products.find(product => product.id === 'notes')?.description}</p>
     </div>
     <AppPreview product="notes" />
-    <div class="product-benefits notes-benefits"><article><Icon name="write" size={21} /><h3>随手记下，留住灵感</h3><p>从一句话到一篇长文，在本地笔记库里持续积累。</p></article><article><Icon name="tag" size={21} /><h3>层级标签，梳理思绪</h3><p>按主题组织内容，用关键词与待办搜索找回笔记。</p></article><article><Icon name="link" size={21} /><h3>双向链接，连接想法</h3><p>在笔记之间建立联系，沿着一个念头发现另一条思路。</p></article><article><Icon name="cloud" size={21} /><h3>iCloud 同步，多端接续</h3><p>开启 iCloud 同步，在 Mac、iPhone 与 iPad 之间接续记录与编辑。</p></article></div>
+    <div class="product-benefits notes-benefits"><article><Icon name="write" size={21} /><h3>随手记下，留住灵感</h3><p>从一句话到一篇长文，在本地笔记库里持续积累。</p></article><article><Icon name="folder" size={21} /><h3>文件夹归类，标签串联</h3><p>用嵌套文件夹分层整理，用独立标签跨主题归类，配合关键词与待办搜索找回笔记。</p></article><article><Icon name="link" size={21} /><h3>双向链接，连接想法</h3><p>在笔记之间建立联系，沿着一个念头发现另一条思路。</p></article><article><Icon name="cloud" size={21} /><h3>iCloud 同步，多端接续</h3><p>开启 iCloud 同步，在 Mac、iPhone 与 iPad 之间接续记录与编辑。</p></article></div>
     <aside class="clipper-callout" aria-labelledby="clipper-callout-title">
       <img src={withBase(webClipper.icon)} width="48" height="48" alt="" loading="lazy" />
       <div class="clipper-callout-copy"><h3 id="clipper-callout-title">网页灵感，也能随手收藏。</h3><p>用龙龟剪藏，将网页正文或选中片段保存到龙龟笔记，留住来源与标签。</p></div>

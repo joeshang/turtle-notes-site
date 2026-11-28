@@ -25,6 +25,7 @@ npm run preview
 
 - 使用与 App 品牌一致的蓝色强调色，日间为浅色画布，夜间为中性炭灰画布。默认跟随系统日夜外观；右上角按钮可切换并在浏览器本地记住选择。没有访客追踪或外部字体。
 - 两款 App 分别展示真实日间 / 夜间界面；可独立切换截图，默认跟随网站外观。图片中的内容为虚构示例。
+- 龙龟笔记预览展示嵌套文件夹与独立的平面标签；示例标签通过笔记元数据设置，正文中的 `#文字` 不再自动添加标签。
 - 页面：主页、`downloads/`、`web-clipper/`、`changelog/`、`support/`、`privacy/`、`404.html`。
 - 龙龟剪藏在首页笔记区、主导航与下载页提供入口；`web-clipper/` 展示整页与选区截图、Chrome 商店安装链接及 Mac 接收设置，扩展专用隐私说明保留在 `web-clipper/privacy/`。商店链接及 Notes 最低版本集中维护在 `src/data/site.ts`。
 - 联系邮箱、产品文案、命名由来和 iOS 入口配置：`src/data/site.ts`；macOS 发行下载信息：`src/data/releases.json`。
