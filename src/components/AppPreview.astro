@@ -4,7 +4,7 @@ interface Props { product: 'notes' | 'editor'; }
 const { product } = Astro.props;
 const notes = product === 'notes';
 const name = notes ? '龙龟笔记' : '龙龟编辑器';
-const detail = notes ? '侧栏展示嵌套文件夹与独立标签，' : '';
+const detail = notes ? '侧栏展示嵌套文件夹与默认收起的标签分组，' : '';
 const light = withBase(`/images/${notes ? 'notes' : 'editor'}-app.png`);
 const dark = withBase(`/images/${notes ? 'notes' : 'editor'}-app-dark.png`);
 ---
