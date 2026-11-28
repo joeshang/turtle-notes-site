@@ -1,12 +1,19 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { withBase } from '../lib/paths';
 interface Props { product: 'notes' | 'editor'; }
 const { product } = Astro.props;
 const notes = product === 'notes';
 const name = notes ? '龙龟笔记' : '龙龟编辑器';
 const detail = notes ? '侧栏展示嵌套文件夹与默认收起的标签分组，' : '';
-const light = withBase(`/images/${notes ? 'notes' : 'editor'}-app.png`);
-const dark = withBase(`/images/${notes ? 'notes' : 'editor'}-app-dark.png`);
+function screenshotURL(suffix = '') {
+  const file = `${product}-app${suffix}.png`;
+  const version = createHash('sha256').update(readFileSync(`public/images/${file}`)).digest('hex').slice(0, 12);
+  return `${withBase(`/images/${file}`)}?v=${version}`;
+}
+const light = screenshotURL();
+const dark = screenshotURL('-dark');
 ---
 <figure class:list={['app-showcase', { 'editor-showcase': !notes }]} data-app-preview>
   <div class="showcase-toolbar"><div class="preview-modes" role="group" aria-label={`${name}界面外观`}><button type="button" data-mode="light" aria-pressed="true">日间</button><button type="button" data-mode="dark" aria-pressed="false">夜间</button></div></div>
