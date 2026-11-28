@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 
@@ -31,8 +32,14 @@ for (const page of pages) {
     const src = match[0].match(/src="([^"]+)"/)?.[1];
     const width = Number(match[0].match(/\bwidth="(\d+)"/)?.[1]);
     const height = Number(match[0].match(/\bheight="(\d+)"/)?.[1]);
-    if (!src?.endsWith('.png') || !src.startsWith(base) || !width || !height) continue;
-    const bytes = await readFile(join(root, src.slice(base.length)));
+    if (!src?.startsWith(base) || !width || !height) continue;
+    const imageURL = new URL(src, 'https://joeshang.github.io');
+    if (!imageURL.pathname.endsWith('.png')) continue;
+    const bytes = await readFile(join(root, imageURL.pathname.slice(base.length)));
+    if (/\/(?:notes|editor)-app(?:-dark)?\.png$/.test(imageURL.pathname)) {
+      const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+      assert.equal(imageURL.searchParams.get('v'), version, `${page}: screenshot URL must change with its content`);
+    }
     const actualWidth = bytes.readUInt32BE(16), actualHeight = bytes.readUInt32BE(20);
     assert(Math.abs((width / height) / (actualWidth / actualHeight) - 1) < 0.001, `${page}: image dimensions distort ${src}`);
   }
