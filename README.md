@@ -27,7 +27,7 @@ npm run preview
 - 两款 App 分别展示真实日间 / 夜间界面；可独立切换截图，默认跟随网站外观。图片中的内容为虚构示例。
 - 龙龟笔记预览展示嵌套文件夹，侧栏默认隐藏笔记数量，独立的平面标签默认收起；数量可通过显示菜单按需开启，正文区域没有文件夹与标签浮动信息栏。示例标签通过笔记元数据设置，正文中的 `#文字` 不再自动添加标签。
 - 页面：主页、`downloads/`、`web-clipper/`、`changelog/`、`support/`、`privacy/`、`404.html`。
-- 龙龟剪藏在首页笔记区、主导航与下载页提供入口；`web-clipper/` 展示整页与选区截图、Chrome 商店安装链接及 Mac 接收设置，扩展专用隐私说明保留在 `web-clipper/privacy/`。商店链接及 Notes 最低版本集中维护在 `src/data/site.ts`。
+- 龙龟剪藏在首页笔记区、主导航与下载页提供入口；`web-clipper/` 展示支持文件夹路径输入与确认新建（留空为收件箱）的整页与选区截图、Chrome 商店安装链接及 Mac 接收说明，扩展专用隐私说明保留在 `web-clipper/privacy/`。商店链接及 Notes 最低版本集中维护在 `src/data/site.ts`。
 - 联系邮箱、产品文案、命名由来和 iOS 入口配置：`src/data/site.ts`；macOS 发行下载信息：`src/data/releases.json`。
 - 龙龟笔记 iOS 入口位于首屏产品下载卡片和 `downloads/notes/#ios`。正式地址确认后填写 `notesIOS.appStoreURL` / `notesIOS.testFlightURL`；未配置时显示准备中，不放虚构跳转。
 - 隐私政策仍为预览稿。个人开发者真实署名、生效日期、服务处理关系与跨境安排需在正式发行前落实；代码和托管配置变更也需同步复核政策。
