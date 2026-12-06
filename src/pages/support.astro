@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import { brand } from '../data/site';
+import { withBase } from '../lib/paths';
 ---
 <Layout title="联系与支持" description="联系龙龟笔记与龙龟编辑器开发者，反馈使用问题或提出功能建议。">
   <header class="document-hero container">
@@ -9,6 +10,8 @@ import { brand } from '../data/site';
     <p>有使用问题或功能建议，欢迎给我写信。</p>
   </header>
   <article class="document-content container">
+    <h2>迁移到龙龟笔记</h2>
+    <p>从 Notion、Evernote、OneNote、Apple Notes、Apple Journal、Logseq 或其他应用迁移，先查看<a href={withBase('/import/')}>各笔记 App 的导入指南</a>，按来源准备完整导出和附件。</p>
     <div class="contact-panel">
       <p class="eyebrow">联系开发者</p>
       <a href={`mailto:${brand.supportEmail}?subject=${encodeURIComponent('龙龟使用反馈')}`}><Icon name="mail" size={23} />{brand.supportEmail}</a>
