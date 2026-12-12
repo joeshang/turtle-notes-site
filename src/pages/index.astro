@@ -33,10 +33,36 @@ import { products, webClipper } from '../data/site';
   <section class="product-section container" id="notes">
     <div class="product-heading">
       <h2>龙龟载思，<span>灵感相连。</span></h2>
-      <p class="product-description">龙龟笔记 · {products.find(product => product.id === 'notes')?.description}</p>
+      <p class="product-description">在龙龟笔记里离线写 Markdown。用文件夹分层收好笔记，在正文写下 #标签，或用双向链接串起散落的想法。</p>
+    </div>
+    <div class="preview-intro" id="notes-preview">
+      <h3>Mac 新版预览</h3>
+      <p>以下新功能仍在开发中。正式版请前往<a href={withBase('/downloads/#notes')}>下载页</a>。</p>
     </div>
     <AppPreview product="notes" />
-    <div class="product-benefits notes-benefits"><article><Icon name="write" size={21} /><h3>随手记下，留住灵感</h3><p>从一句话到一篇长文，在本地笔记库里持续积累。</p></article><article><Icon name="folder" size={21} /><h3>文件夹归类，标签串联</h3><p>用嵌套文件夹分层整理，用独立标签跨主题归类，配合关键词与待办搜索找回笔记。</p></article><article><Icon name="link" size={21} /><h3>双向链接，连接想法</h3><p>在笔记之间建立联系，沿着一个念头发现另一条思路。</p></article><article><Icon name="cloud" size={21} /><h3>iCloud 同步，多端接续</h3><p>开启 iCloud 同步，在 Mac、iPhone 与 iPad 之间接续记录与编辑。</p></article></div>
+    <div class="product-benefits notes-benefits">
+      <article>
+        <Icon name="write" size={21} />
+        <h3>每天接着写</h3>
+        <p>点一下「今日笔记」，新建或回到当天的记录，日期格式由你决定。用待办清单列出下一步，搜索 @todo 找出还没完成的事。</p>
+      </article>
+      <article>
+        <Icon name="folder" size={21} />
+        <h3>把旧笔记带过来</h3>
+        <p>支持备忘录、Notion、Obsidian 等十种导入来源。Notion 的 CSV 会转成多维表格，每行可关联同名子页面。</p>
+        <a class="text-link" href={withBase('/import/')}>查看导入指南 <Icon name="arrow" size={14} /></a>
+      </article>
+      <article>
+        <Icon name="link" size={21} />
+        <h3>把笔记发布为网页</h3>
+        <p>先在本机预览，再导出静态网页，或发布到自己的 Cloudflare 站点。写完新内容，可以更新页面或撤回发布。</p>
+      </article>
+      <article>
+        <Icon name="terminal" size={21} />
+        <h3>让 Agent 查阅笔记</h3>
+        <p>通过内置的 MCP 服务连接客户端，选择只读或读写。也可以用 turtle-notes-cli 在终端搜索和新建笔记。</p>
+      </article>
+    </div>
     <aside class="clipper-callout" aria-labelledby="clipper-callout-title">
       <img src={withBase(webClipper.icon)} width="48" height="48" alt="" loading="lazy" />
       <div class="clipper-callout-copy"><h3 id="clipper-callout-title">网页灵感，也能随手收藏。</h3><p>用龙龟剪藏，将网页正文或选中片段保存到龙龟笔记，留住来源与标签。</p></div>
@@ -51,6 +77,6 @@ import { products, webClipper } from '../data/site';
     <AppPreview product="editor" />
     <div class="product-benefits"><article><Icon name="file" size={21} /><h3>打开即写，保存即得</h3><p>直接编辑独立 Markdown 文件，支持保存、另存为与多文稿标签页。</p></article><article><Icon name="write" size={21} /><h3>从思路，到清晰的表达</h3><p>标题大纲帮助梳理结构，表格、公式与 Mermaid 承载更丰富的内容。</p></article><article><Icon name="down" size={21} /><h3>写成文章，自由带走</h3><p>保存 Markdown 源文件，或导出 PDF，把完成的文稿交给下一位读者。</p></article></div>
   </section>
-  <section class="compare-section"><div class="container compare-inner"><div><p class="eyebrow">同源的编辑体验，各自的内容归属</p><h2>笔记载思，<br />文稿成章。</h2><p>你决定如何开始。<br />龙龟，为文字找到合适的容器。</p></div><div class="comparison"><table><caption class="sr-only">龙龟笔记与龙龟编辑器对比</caption><thead><tr><th scope="col">你的写作方式</th><th scope="col">龙龟笔记</th><th scope="col">龙龟编辑器</th></tr></thead><tbody><tr><th scope="row">内容归属</th><td>笔记库</td><td>独立 Markdown 文件</td></tr><tr><th scope="row">适合用来</th><td>积累、整理、连接</td><td>打开、写作、保存</td></tr><tr><th scope="row">Markdown / PDF 导出</th><td>支持</td><td>支持</td></tr><tr><th scope="row">离线编辑</th><td>支持</td><td>支持</td></tr><tr><th scope="row">内置 iCloud 同步</th><td>可用版本中按需开启</td><td>无内置同步</td></tr></tbody></table></div></div></section>
+  <section class="compare-section"><div class="container compare-inner"><div><p class="eyebrow">同源的编辑体验，各自的内容归属</p><h2>笔记载思，<br />文稿成章。</h2><p>你决定如何开始。<br />龙龟，为文字找到合适的容器。</p></div><div class="comparison"><table><caption class="sr-only">龙龟笔记与龙龟编辑器对比</caption><thead><tr><th scope="col">你的写作方式</th><th scope="col">龙龟笔记</th><th scope="col">龙龟编辑器</th></tr></thead><tbody><tr><th scope="row">内容归属</th><td>笔记库</td><td>独立 Markdown 文件</td></tr><tr><th scope="row">适合用来</th><td>积累、整理、连接</td><td>打开、写作、保存</td></tr><tr><th scope="row">Markdown / PDF 导出</th><td>支持</td><td>支持</td></tr><tr><th scope="row">离线编辑</th><td>支持</td><td>支持</td></tr><tr><th scope="row">内置 iCloud 同步</th><td>兼容版本可在 Mac、iPhone 和 iPad 间同步</td><td>无内置同步</td></tr></tbody></table></div></div></section>
   <section class="faq-section container section-space" id="faq"><div class="faq-intro"><p class="eyebrow">GOOD TO KNOW</p><h2>落笔之前，<br />你可能还想知道。</h2><p>关于两款 App、内容归属与开始使用。</p></div><FAQ /></section>
 </Layout>

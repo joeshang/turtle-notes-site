@@ -2,7 +2,7 @@ export const brand = {
   name: '龙龟',
   chineseName: '龙龟',
   slogan: '龙龟载文，落笔成章',
-  description: '龙龟载文，落笔成章。用龙龟笔记积累与连接想法，用龙龟编辑器专注独立 Markdown 文稿的写作。原生 Markdown 正文编辑与渲染，让文字各得其所。',
+  description: '龙龟载文，落笔成章。用龙龟笔记离线写 Markdown，以文件夹、正文标签和双向链接整理笔记，按需开启 iCloud 同步。用龙龟编辑器直接写独立文稿。',
   supportEmail: 'shangchuanren@gmail.com',
   operatorType: '个人开发者',
   operatorName: 'Chuanren Shang',
@@ -36,7 +36,7 @@ export const products: Product[] = [
   {
     id: 'notes', name: 'Turtle Notes', chineseName: '龙龟笔记',
     slogan: '龙龟载思，灵感相连',
-    description: '轻快有序的 Markdown 笔记，支持 iCloud 同步',
+    description: '本地 Markdown 笔记，按需开启 iCloud 同步',
     icon: '/images/app-icon.png', minimumMacOS: '14.0', release: releaseData.notes as PublicRelease | null,
   },
   {
@@ -85,7 +85,7 @@ export const faqs = [
   },
   {
     question: '文件夹和标签有什么区别？',
-    answer: '文件夹支持嵌套，每篇笔记归入一个文件夹；标签是独立的平面分类，一篇笔记可以有多个标签，方便跨文件夹按主题查找。通过标签管理功能添加或移除标签，正文中的 #文字 不会自动添加标签。',
+    answer: '每篇笔记有一个存放位置，可以是收件箱，也可以是嵌套文件夹。正文里可以写多个标签。比如在旅行笔记里写下 #摄影/街头，选中父标签「摄影」也能找到它。修改正文中的标签后，分类会随之更新。',
   },
   {
     question: '内容存在哪里？可以离线使用吗？',
@@ -94,6 +94,14 @@ export const faqs = [
   {
     question: '支持哪些 Markdown 内容与导出格式？',
     answer: '两款 App 共用 Markdown 编辑能力，支持标题、任务清单、表格、公式和 Mermaid，可切换渲染与源码视图，并支持 Markdown 及引用的本地附件、PDF 导出。',
+  },
+  {
+    question: '整本笔记可以一起带走吗？',
+    answer: '在 Mac 上选择「导出全部笔记」，可以得到保留文件夹层级的 Markdown 文件和附件，离线也能阅读。要在龙龟笔记里恢复整个笔记库，请选择完整备份。只想分享一篇文章时，可以单独导出 PDF。',
+  },
+  {
+    question: '新版预览中的发布和 Agent 集成会自动共享笔记吗？',
+    answer: '不会。在新版 Mac 应用中，你可以先在本机预览网页，配置自己的 Cloudflare 账户后再发布选中的笔记和引用的附件。连接 Agent 时，在「设置 → Agent 集成」中复制 MCP 配置，默认只读。只读仍允许客户端读取笔记，请只连接你信任的客户端。',
   },
   {
     question: '支持哪些设备？现在可以下载吗？',
