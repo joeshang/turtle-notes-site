@@ -11,17 +11,17 @@ export type ImportGuide = {
 export const importGuides: ImportGuide[] = [
   {
     id: 'notion', name: 'Notion', format: 'HTML / Markdown & CSV 导出的 ZIP 或完整目录',
-    retained: '页面层级、正文、附件、页面链接；HTML 标签属性与 CSV 静态表格',
+    retained: '页面层级、正文、附件、页面链接；HTML 标签属性与 CSV 多维表格',
     steps: [
       '在 Notion 中打开要迁移的页面，通过右上角 ••• → Export 导出。迁移整个工作区时，在 Settings → General 中选择 Export all workspace content，需要相应的工作区权限。',
-      '优先选择 HTML，包含全部内容，并启用子页面及子页面文件夹。也支持 Markdown & CSV；两种导出提供的信息可能不同。',
+      '如果要迁移数据库，选择 Markdown & CSV。需要保留页面排版和标签属性时，可选 HTML。包含全部内容，并启用子页面及子页面文件夹。',
       '保留下载的完整 ZIP。不要先删除文件名后的页面 ID，也不要把图片目录与页面分开；大型导出中的嵌套 ZIP 可一起导入。',
       '在龙龟笔记选择 文件 → 导入 → Notion，选中 ZIP 或完整解压目录。尽量一次导入相互链接的全部页面。',
     ],
     notes: [
       '内容归入 Notion 文件夹。页面 ID 会用于匹配内部链接，标题与文件夹名称会移除导出文件名中的 ID。同名页面保持独立身份。',
       '导出中的标题锚点会转换为龙龟的章节链接；其他块链接定位到所属笔记。未包含在导出中的页面会保留 Notion 网页链接，并在结果中提示。',
-      '数据库导出的 CSV 成为可阅读、可编辑的 Markdown 表格；数据库视图、自动化、公式计算和协作权限不会成为龙龟中的动态功能。其他导出属性以页面正文中的表格或文字保留。',
+      '数据库导出的 CSV 会变成原生多维表格。龙龟笔记会自动识别数字、日期、复选框等列类型，并把匹配到的同名子页面关联到对应行。导入后请核对列类型和行页面。原有视图配置、公式计算、自动化和协作权限不会迁移。',
       'HTML 提供可识别的创建／修改时间属性时会使用这些时间，否则使用导出文件时间。原应用未导出的信息无法还原；外部网络图片保留网址，不会自动下载。',
     ],
     source: { label: 'Notion 官方导出说明', url: 'https://www.notion.com/help/export-your-content' },
