@@ -19,15 +19,16 @@ npm run verify
 npm run preview
 ```
 
-本地也使用 `/turtle-notes-site/` 前缀，便于验证 Pages 的真实路径。`verify` 检查类型、静态构建、7 个页面、站内锚点、图片、脚本、CSS 资源与日夜截图，拒绝越出前缀的路径和不应进入 Pages 的安装包或内部文件。
+本地也使用 `/turtle-notes-site/` 前缀，便于验证 Pages 的真实路径。`verify` 检查类型、静态构建、8 个页面、站内锚点、图片、脚本、CSS 资源与日夜截图，拒绝越出前缀的路径和不应进入 Pages 的安装包或内部文件。
 
 ## 外观与内容
 
 - 使用与 App 品牌一致的蓝色强调色，日间为浅色画布，夜间为中性炭灰画布。默认跟随系统日夜外观；右上角按钮可切换并在浏览器本地记住选择。没有访客追踪或外部字体。
 - 两款 App 分别展示真实日间 / 夜间界面；可独立切换截图，默认跟随网站外观。图片中的内容为虚构示例。
 - 龙龟笔记预览展示嵌套文件夹，侧栏默认隐藏笔记数量，独立的平面标签默认收起；数量可通过显示菜单按需开启，正文区域没有文件夹与标签浮动信息栏。示例标签通过笔记元数据设置，正文中的 `#文字` 不再自动添加标签。
-- 页面：主页、`downloads/`、`web-clipper/`、`changelog/`、`support/`、`privacy/`、`404.html`。
+- 页面：主页、`downloads/`、`web-clipper/`、`import/`、`changelog/`、`support/`、`privacy/`、`404.html`。
 - 龙龟剪藏在首页笔记区、主导航与下载页提供入口；`web-clipper/` 展示支持文件夹路径输入与确认新建（留空为收件箱）的整页与选区截图、Chrome 商店安装链接及 Mac 接收说明，扩展专用隐私说明保留在 `web-clipper/privacy/`。商店链接及 Notes 最低版本集中维护在 `src/data/site.ts`。
+- `import/` 为 macOS 导入指南，按十种来源列出导出步骤、可保留内容与限制，覆盖 Notion、Evernote、OneNote、Apple Notes、Apple Journal、Logseq 和已有来源。正文数据位于 `src/data/imports.ts`；支持页、页脚与 App 帮助菜单链接到该地址。新来源标为随新版提供，需与 App 发行一起更新可用性。
 - 联系邮箱、产品文案、命名由来和 iOS 入口配置：`src/data/site.ts`；macOS 发行下载信息：`src/data/releases.json`。
 - 龙龟笔记 iOS 入口位于首屏产品下载卡片和 `downloads/notes/#ios`。正式地址确认后填写 `notesIOS.appStoreURL` / `notesIOS.testFlightURL`；未配置时显示准备中，不放虚构跳转。
 - 隐私政策仍为预览稿。个人开发者真实署名、生效日期、服务处理关系与跨境安排需在正式发行前落实；代码和托管配置变更也需同步复核政策。
