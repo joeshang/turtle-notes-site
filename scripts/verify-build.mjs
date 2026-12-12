@@ -58,13 +58,11 @@ const home = await readFile(join(root, 'index.html'), 'utf8');
 assert.match(home, /龙龟载文，/);
 assert.match(home, /落笔成章/);
 const notes = home.split('id="notes"')[1]?.split('id="editor"')[0] ?? '';
-const [coreFeatures, preview] = notes.split('id="notes-preview"');
-for (const feature of ['随手记下', '文件夹归类', '双向链接', 'iCloud 同步']) {
-  assert(coreFeatures.includes(`<h3>${feature}`), `Missing core Notes feature before the preview: ${feature}`);
-}
-for (const feature of ['今日笔记', '全库关系图', '多维表格', '导入指南', '发布为网页', 'Agent']) {
-  assert(preview?.includes(feature), `Missing Notes preview feature: ${feature}`);
-}
+const features = [...notes.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+assert.equal(features.length, 8, 'Expected eight Notes features');
+assert(notes.indexOf('</figure>') >= 0 && notes.indexOf('</figure>') < features[0].index, 'Notes screenshots must precede the feature list');
+assert(features.some(([, item]) => item.includes('双向链接') && item.includes('全库关系图')), 'Keep links and graph in one feature');
+assert.doesNotMatch(notes, /新版预览|今日笔记|仍在开发中/);
 const releases = JSON.parse(await readFile('src/data/releases.json', 'utf8'));
 const changelog = await readFile(join(root, 'changelog/index.html'), 'utf8');
 const downloadPage = await readFile(join(root, 'downloads/index.html'), 'utf8');
