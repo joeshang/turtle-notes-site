@@ -36,10 +36,6 @@ for (const page of pages) {
     const imageURL = new URL(src, 'https://joeshang.github.io');
     if (!imageURL.pathname.endsWith('.png')) continue;
     const bytes = await readFile(join(root, imageURL.pathname.slice(base.length)));
-    if (/\/(?:notes|editor)-app(?:-dark)?\.png$/.test(imageURL.pathname)) {
-      const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
-      assert.equal(imageURL.searchParams.get('v'), version, `${page}: screenshot URL must change with its content`);
-    }
     const actualWidth = bytes.readUInt32BE(16), actualHeight = bytes.readUInt32BE(20);
     assert(Math.abs((width / height) / (actualWidth / actualHeight) - 1) < 0.001, `${page}: image dimensions distort ${src}`);
   }
@@ -76,7 +72,23 @@ for (const id of ['notes', 'editor']) {
     assert(downloadPage.includes(href), `${id}: download details must offer the same installer`);
     assert(downloadPage.includes(`href="${releases[id].checksumURL}"`), `${id}: missing checksum download`);
   }
-  for (const suffix of ['', '-dark']) await stat(join(root, `images/${id}-app${suffix}.png`));
+  const scenes = id === 'notes' ? ['app', 'local', 'graph', 'table'] : ['app'];
+  for (const scene of scenes) {
+    for (const suffix of ['', '-dark']) {
+      const file = `images/${id}-${scene}${suffix}.png`;
+      const version = createHash('sha256').update(await readFile(join(root, file))).digest('hex').slice(0, 12);
+      const url = `${base}${file}?v=${version}`;
+      assert(home.includes(`src="${url}"`) && home.includes(`href="${url}"`), `Missing preview or full-size link for ${file}`);
+    }
+  }
+}
+for (const page of [home, downloadPage]) {
+  assert(page.split('</main>')[0].includes(`href="${base}import/"`), 'Missing link to the import guide in the main content');
+}
+const guide = await readFile(join(root, 'import/index.html'), 'utf8');
+// The Mac import dialog links directly to these sections.
+for (const source of ['notion', 'evernote', 'onenote', 'apple-notes', 'apple-journal', 'logseq', 'obsidian', 'day-one', 'bear', 'markdown']) {
+  assert(guide.includes(`id="${source}"`), `Missing Mac import guide anchor: ${source}`);
 }
 const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
 assert.match(sitemap, /https:\/\/joeshang.github.io\/turtle-notes-site\/privacy\//);

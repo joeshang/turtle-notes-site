@@ -1,46 +1,105 @@
 ---
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { withBase } from '../lib/paths';
+import { screenshotURL } from '../lib/screenshots';
+
 interface Props { product: 'notes' | 'editor'; }
 const { product } = Astro.props;
 const notes = product === 'notes';
 const name = notes ? '龙龟笔记' : '龙龟编辑器';
-const detail = notes ? '侧栏展示嵌套文件夹与默认收起的标签分组，' : '';
-function screenshotURL(suffix = '') {
-  const file = `${product}-app${suffix}.png`;
-  const version = createHash('sha256').update(readFileSync(`public/images/${file}`)).digest('hex').slice(0, 12);
-  return `${withBase(`/images/${file}`)}?v=${version}`;
-}
-const light = screenshotURL();
-const dark = screenshotURL('-dark');
+const scenes = notes ? [
+  {
+    id: 'app', label: '写笔记',
+    detail: '在三栏工作区编辑《老街的清晨》，正文包含引用、待办清单和层级标签',
+    caption: '把《老街的清晨》放进「城市漫步」文件夹。写下 #摄影/街头，也能从「摄影」标签找到它。',
+  },
+  {
+    id: 'local', label: '笔记关联',
+    detail: '《老街的清晨》右侧的局部关系图连接了三篇笔记',
+    caption: '写下 [[沿河散步]]，把两次出行连起来。在右侧切换反向链接和关系图，看看还有哪些笔记提到了这条街。',
+  },
+  {
+    id: 'graph', label: '全库关系图',
+    detail: '全库关系图展示十三篇笔记之间的链接',
+    caption: '从侧栏打开全库关系图，沿着连线从《老街的清晨》找到《渡口的早晨》。回到笔记时，接着上次的位置读。',
+  },
+  {
+    id: 'table', label: '多维表格',
+    detail: '城市漫步选题表按行展示写作状态、地点、采风日期和配图进度',
+    caption: '把每个选题放在一行，点开行页面写正文。用看板跟进写作进度，切到日历安排下一次采风。',
+  },
+] : [{ id: 'app', label: '写文稿', detail: '独立 Markdown 文稿编辑窗口', caption: '' }];
+const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }];
 ---
 <figure class:list={['app-showcase', { 'editor-showcase': !notes }]} data-app-preview>
-  <div class="showcase-toolbar"><div class="preview-modes" role="group" aria-label={`${name}界面外观`}><button type="button" data-mode="light" aria-pressed="true">日间</button><button type="button" data-mode="dark" aria-pressed="false">夜间</button></div></div>
-  <a class="screenshot-link" href={light} target="_blank" rel="noopener" aria-label={`查看${name}真实 App 截图原图（新窗口）`}>
-    <img class="app-screenshot" data-appearance="light" src={light} width={notes ? 2400 : 1980} height={1520} alt={`${name}实际日间界面，${detail}使用虚构示例内容。`} loading={notes ? 'eager' : 'lazy'} />
-    <img class="app-screenshot" data-appearance="dark" src={dark} width={notes ? 2400 : 1980} height={1520} alt={`${name}实际夜间界面，${detail}使用相同的虚构示例内容。`} loading="lazy" hidden />
-  </a>
+  <div class="showcase-toolbar">
+    {notes && <div class="preview-scenes" role="group" aria-label="龙龟笔记功能预览">
+      {scenes.map(scene => <button type="button" data-scene={scene.id} aria-pressed={scene.id === 'app'}>{scene.label}</button>)}
+    </div>}
+    {notes && <span class="preview-hint">轻点截图查看原图</span>}
+    <div class="preview-modes" role="group" aria-label={`${name}界面外观`}>
+      {modes.map(mode => <button type="button" data-mode={mode.id} aria-pressed={mode.id === 'light'}>{mode.label}</button>)}
+    </div>
+  </div>
+  {scenes.map(scene =>
+    <div data-panel={scene.id} hidden={scene.id !== 'app'}>
+      {modes.map(mode => {
+        const src = screenshotURL(product, scene.id, mode.id);
+        return <a class="screenshot-link" href={src} target="_blank" rel="noopener"
+          data-appearance={mode.id} hidden={mode.id !== 'light'}
+          aria-label={`查看${name}「${scene.label}」${mode.label}原图（新窗口）`}>
+          <img class="app-screenshot" src={src} width={notes ? 2400 : 1980} height={1520}
+            alt={`${name}${mode.label}界面，${scene.detail}。`}
+            loading={notes && scene.id === 'app' && mode.id === 'light' ? 'eager' : 'lazy'} />
+        </a>;
+      })}
+    </div>
+  )}
+  {notes && <figcaption aria-live="polite">
+    {scenes.map(scene => <span data-caption={scene.id} hidden={scene.id !== 'app'}>{scene.caption}</span>)}
+  </figcaption>}
 </figure>
 <script>
   for (const preview of document.querySelectorAll<HTMLElement>('[data-app-preview]')) {
     let chosen: string | undefined;
+    let scene = 'app';
     function update() {
       const mode = chosen ?? document.documentElement.dataset.theme ?? 'light';
-      let selected: HTMLImageElement | undefined;
-      for (const image of preview.querySelectorAll<HTMLImageElement>('[data-appearance]')) {
-        image.hidden = image.dataset.appearance !== mode;
-        if (!image.hidden) selected = image;
+      for (const element of preview.querySelectorAll<HTMLElement>('[data-panel], [data-caption]')) {
+        element.hidden = (element.dataset.panel ?? element.dataset.caption) !== scene;
       }
-      for (const button of preview.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
-        button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      for (const link of preview.querySelectorAll<HTMLElement>('[data-appearance]')) {
+        link.hidden = link.dataset.appearance !== mode;
       }
-      if (selected) preview.querySelector('a.screenshot-link')?.setAttribute('href', selected.src);
+      for (const button of preview.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode || button.dataset.scene === scene));
+      }
     }
-    for (const button of preview.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
-      button.addEventListener('click', () => { chosen = button.dataset.mode; update(); });
+    for (const button of preview.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        if (button.dataset.scene) scene = button.dataset.scene;
+        if (button.dataset.mode) chosen = button.dataset.mode;
+        update();
+      });
     }
     window.addEventListener('turtle:theme', update);
     update();
   }
 </script>
+<style>
+  .showcase-toolbar { gap: 12px; align-items: center; flex-wrap: wrap; }
+  .preview-hint { display: none; }
+  .preview-scenes { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
+  .preview-scenes button {
+    cursor: pointer; border: 0; background: transparent; border-radius: 6px; padding: 7px 15px;
+    color: var(--muted); font-size: 14px; font-weight: 500;
+  }
+  .preview-scenes button:hover { color: var(--accent); }
+  .preview-scenes button[aria-pressed="true"] { background: var(--highlight); color: var(--on-highlight); }
+  figcaption { margin-top: 22px; color: var(--muted); font-size: 14px; text-align: center; text-wrap: pretty; }
+  @media (max-width: 680px) {
+    .showcase-toolbar { gap: 8px; }
+    .preview-scenes { width: 100%; gap: 2px; }
+    .preview-hint { display: block; color: var(--muted); margin-right: auto; font-size: 12px; }
+    .preview-scenes button { flex: auto; padding: 9px 4px; font-size: clamp(12px, 3.35vw, 14px); }
+    figcaption { margin-top: 16px; text-align: left; font-size: 13px; }
+  }
+</style>

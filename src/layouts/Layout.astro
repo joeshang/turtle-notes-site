@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/paths';
+import { screenshotURL } from '../lib/screenshots';
 import '../styles/global.css';
 import { brand } from '../data/site';
 import Icon from '../components/Icon.astro';
@@ -7,7 +8,7 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 interface Props { title?: string; description?: string; noindex?: boolean; }
 const { title = '龙龟载文，落笔成章', description = brand.description, noindex = false } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const image = Astro.site ? new URL(withBase('/images/notes-app.png'), Astro.site) : undefined;
+const image = Astro.site ? new URL(screenshotURL('notes', 'app', 'light'), Astro.site) : undefined;
 const path = Astro.url.pathname;
 ---
 <!doctype html>
