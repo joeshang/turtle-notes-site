@@ -31,7 +31,7 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
 ---
 <figure class:list={['app-showcase', { 'editor-showcase': !notes }]} data-app-preview>
   <div class="showcase-toolbar">
-    {notes && <div class="preview-scenes" role="group" aria-label="龙龟笔记功能预览">
+    {notes && <div class="preview-scenes" role="group" aria-label="龙龟笔记界面截图">
       {scenes.map(scene => <button type="button" data-scene={scene.id} aria-pressed={scene.id === 'app'}>{scene.label}</button>)}
     </div>}
     {notes && <span class="preview-hint">轻点截图查看原图</span>}

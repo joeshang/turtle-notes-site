@@ -20,11 +20,8 @@ import { withBase } from '../../lib/paths';
         <a class="button button-primary" href={product.release.downloadURL} aria-label={`下载${product.chineseName} macOS 版`}><Icon name="down" size={18} />下载 macOS 版</a>
         <a class="download-checksum" href={product.release.checksumURL} aria-label={`${product.chineseName} SHA-256 校验文件`}>SHA-256 校验文件</a>
         <a class="download-checksum" href={withBase('/changelog/')} aria-label={`${product.chineseName}更新日志`}>更新日志（CHANGELOG）</a>
+        {product.id === 'notes' && <a class="download-checksum" href={withBase('/import/')}>导入指南</a>}
       </div>}
-      {product.id === 'notes' && <p class="download-note preview-note">
-        <a class="download-checksum" href={withBase('/#notes-preview')}>新版预览</a>中的今日笔记、关系图、多维表格、网页发布和 Agent 集成尚未随当前安装包发布。
-        <a class="download-checksum" href={withBase('/import/')}>查看各来源的导入说明</a>
-      </p>}
       {product.id === 'notes' && <div class="download-ios" id="ios">
         <div class="download-card-header">
           <h3>iOS 版</h3>

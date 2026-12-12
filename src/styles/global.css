@@ -124,13 +124,7 @@
   .product-heading h2 span { color: var(--accent); }
   .editor-showcase { background: var(--surface-alt); border-color: var(--line); }
   .product-benefits { display: grid; grid-template-columns: repeat(3,1fr); gap: 50px; padding-block: 30px 0; }
-  .preview-intro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; margin-top: 32px; padding-top: 26px; border-top: 1px solid var(--line); }
-  .preview-intro h3 { font-size: 16px; color: var(--accent); }
-  .preview-intro p { font-size: 13px; color: var(--muted); }
-  .preview-intro a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  .preview-intro + .app-showcase { margin-top: 14px; }
   .notes-benefits { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
-  .preview-benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .notes-benefits .text-link { margin-top: 8px; color: var(--accent); }
   .notes-benefits .text-link svg { margin-bottom: 0; position: static; }
   .product-benefits svg { color: var(--accent); margin-bottom: 9px; }
@@ -319,7 +313,6 @@
   .download-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin-top: 24px; }
   .download-checksum { color: var(--accent); font-size: 13px; text-underline-offset: 4px; }
   .download-checksum:hover { text-decoration: underline; }
-  .preview-note { margin-top: 18px; }
   .download-ios { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 24px; scroll-margin-top: 30px; }
   .download-ios h3 { font-size: 16px; font-weight: 600; }
   .download-note { color: var(--muted); font-size: 13px; line-height: 1.9; }
