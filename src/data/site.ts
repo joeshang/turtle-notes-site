@@ -36,7 +36,7 @@ export const products: Product[] = [
   {
     id: 'notes', name: 'Turtle Notes', chineseName: '龙龟笔记',
     slogan: '龙龟载思，灵感相连',
-    description: '本地 Markdown 笔记，按需开启 iCloud 同步',
+    description: '轻快有序的 Markdown 笔记，支持 iCloud 同步',
     icon: '/images/app-icon.png', minimumMacOS: '14.0', release: releaseData.notes as PublicRelease | null,
   },
   {
