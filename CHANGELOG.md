@@ -1,4 +1,23 @@
-# Changelog
+# 更新日志
+
+## [1.3.0](https://github.com/joeshang/turtle-notes-site/releases/tag/v1.3.0) — 2026-11-29
+
+### 龙龟笔记
+
+- 新增收件箱和嵌套文件夹。正文中的 `#标签` 会自动归类，支持按层级浏览。
+- 重新设计 Mac 三栏工作区，调整侧栏、搜索框、编辑工具和概览页。标签默认收起。
+- 更新笔记存储、导入导出、备份和冲突恢复，加快笔记切换和长内容粘贴。
+
+### 两款 Mac 应用
+
+- 改进 Markdown 标题、待办事项、标签和中文输入体验。
+
+## [1.2.6](https://github.com/joeshang/turtle-notes-site/releases/tag/v1.2.6) — 2026-11-06
+
+### 改进
+
+- 统一两款 Mac 应用的主题、排版和离线渲染资源。
+- 改善表格、待办事项、公式和图表的渲染一致性。
 
 ## [1.2.5](https://github.com/joeshang/turtle-notes-site/releases/tag/v1.2.5) — 2026-11-02
 
