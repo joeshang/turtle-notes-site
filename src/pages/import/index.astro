@@ -1,0 +1,101 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { importGuides } from '../../data/imports';
+import { withBase } from '../../lib/paths';
+---
+<Layout title="从其他笔记 App 导入" description="龙龟笔记 Mac 版迁移指南：从 Notion、Evernote、OneNote、Apple Notes、Apple Journal、Logseq、Obsidian、Bear 和 Day One 导入笔记与附件。">
+  <header class="document-hero container">
+    <p class="eyebrow">龙龟笔记 · Mac 使用指南</p>
+    <h1>把熟悉的笔记带过来。</h1>
+    <p>从原来的 App 导出，再在龙龟笔记中接着写。这里说明每种来源如何准备、怎样导入，以及哪些内容需要核对。</p>
+  </header>
+  <div class="migration-layout container">
+    <nav class="migration-nav" aria-label="导入来源">
+      <a href="#before-import">开始之前</a>
+      {importGuides.map(guide => <a href={`#${guide.id}`}>{guide.name}</a>)}
+      <a href="#troubleshooting">遇到问题</a>
+    </nav>
+    <article class="migration-content">
+      <section id="before-import" aria-labelledby="before-import-title">
+        <h2 id="before-import-title">开始之前</h2>
+        <p>本指南对应新版 macOS 导入菜单。Notion、Evernote、OneNote、Apple Notes、Apple Journal 与 Logseq 会随新版导入功能提供；如果已安装版本中还没有对应选项，请等待相应更新。版本与下载信息见<a href={withBase('/downloads/')}>下载页</a>和<a href={withBase('/changelog/')}>更新记录</a>。</p>
+        <ol>
+          <li>先在原 App 中完成同步，保留一份完整导出或备份。带附件的导出请选择包含资源的最外层目录或原始 ZIP。</li>
+          <li>在龙龟笔记 Mac 版中打开 <strong>文件 → 导入</strong>，在二级菜单选择笔记 App 或 Markdown / TXT 文件夹。也可从<strong>帮助 → 从其他笔记 App 导入…</strong>返回本指南。</li>
+          <li>导入创建新笔记，不覆盖已有笔记。重复导入会生成新副本；建议先用少量样本核对，再导入完整来源。</li>
+          <li>正文转换为 Markdown，附件复制进龙龟笔记库。导出的标签会成为正文中的可编辑标签，来源文件保持原样。</li>
+        </ol>
+        <p>本页所列来源均采用本机文件导入。导入过程中不上传来源内容，也不会自动下载外部网络图片。来源读取与转换失败时，本批不会写入笔记；锁定笔记、Org 文件或备份内重复页面等有专门处理的情况，会在结果中说明。</p>
+        <div class="migration-table-scroll" role="region" aria-label="来源与支持格式" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">从哪里迁移</th><th scope="col">选择什么</th><th scope="col">主要保留</th></tr></thead>
+            <tbody>{importGuides.map(guide => <tr><th scope="row"><a href={`#${guide.id}`}>{guide.name}</a></th><td>{guide.format}</td><td>{guide.retained}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+      {importGuides.map(guide => (
+        <section id={guide.id} aria-labelledby={`${guide.id}-title`}>
+          <h2 id={`${guide.id}-title`}>{guide.name}</h2>
+          <p class="migration-format">{guide.format}</p>
+          <ol>{guide.steps.map(step => <li>{step}</li>)}</ol>
+          <div class="migration-details">
+            <h3>导入后会怎样</h3>
+            {guide.notes.map(note => <p>{note}</p>)}
+          </div>
+          {guide.source && <p class="migration-reference"><a href={guide.source.url}>{guide.source.label}</a></p>}
+        </section>
+      ))}
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">遇到问题</h2>
+        <h3>提示找不到附件</h3>
+        <p>先确认原 App 中的附件已经下载，再重新导出完整目录或 ZIP。不要只取出 Markdown、HTML、JSON 或数据库文件。Apple Notes 请保留整个数据目录，Journal 请同时保留 Entries 与资源目录。含符号链接或越出所选目录的附件需要先整理为导出目录内的普通文件。</p>
+        <h3>提示格式不支持或内容受保护</h3>
+        <p>请核对所选来源和导出格式。Evernote 加密正文、Apple Notes 锁定笔记、OneNote 加密分区或组织权限保护都需要先在原应用处理；具体行为见对应章节。Logseq 需使用文件型 Markdown Graph。</p>
+        <h3>文件很大</h3>
+        <p>每批最多 10,000 篇笔记；普通来源文件和单个附件上限 128 MB，ENEX 文件与 Apple Notes 数据库上限 2 GB，单篇 ENEX 的编码内容上限 256 MB。ZIP 上限 2 GB、100,000 个成员、单个成员 512 MB、总解压量 2 GB。OneNote 压缩包额外限制为总展开 256 MB、单分区 128 MB。较大的导出请按笔记本或页面分批，同时包含互相引用的页面。</p>
+        <h3>导入数量或链接与预期不同</h3>
+        <p>先查看完成提示中的跳过与合并说明，再检查同名页面、未一同导出的目标、重复备份及原应用没有导出的信息。导入是一次性迁移，之后在原 App 的修改不会持续同步到龙龟笔记。</p>
+        <p>仍有问题时，请通过<a href={withBase('/support/')}>联系与支持</a>提供来源 App、导出格式、龙龟版本、macOS 版本、完整错误提示和去除私人信息的最小样本。</p>
+        <p class="migration-reference">指南编排与迁移方式参考开源项目 <a href="https://github.com/obsidianmd/obsidian-importer">Obsidian Importer</a> 及其<a href="https://obsidian.md/help/plugins/importer">使用说明</a>。各格式由龙龟笔记独立实现；导入入口、组织方式与支持范围以本页为准。</p>
+      </section>
+    </article>
+  </div>
+</Layout>
+<style>
+  .migration-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); padding-bottom: 80px; align-items: start; }
+  .migration-nav { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 2px; border-left: 1px solid var(--line); padding-left: 16px; }
+  .migration-nav a { padding: 7px 0; color: var(--muted); font-size: 14px; line-height: 1.4; text-decoration: none; }
+  .migration-nav a:hover, .migration-nav a:focus-visible { color: var(--accent); }
+  .migration-content { min-width: 0; max-width: 860px; }
+  .migration-content section { scroll-margin-top: 100px; }
+  .migration-content section + section { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .migration-content h2 { font-size: 26px; line-height: 1.4; margin: 0 0 18px; font-weight: 600; }
+  .migration-content h3 { font-size: 18px; margin: 24px 0 10px; font-weight: 600; }
+  .migration-content p, .migration-content li { font-size: 16px; line-height: 1.9; color: var(--muted); overflow-wrap: anywhere; }
+  .migration-content p + p { margin-top: 14px; }
+  .migration-content ol { padding-left: 24px; margin: 18px 0; }
+  .migration-content li + li { margin-top: 12px; }
+  .migration-content a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .migration-content strong { color: var(--ink); font-weight: 550; }
+  .migration-content .migration-format { font-size: 14px; color: var(--accent); }
+  .migration-details { background: var(--surface); padding: 4px 22px 20px; border-radius: 12px; border: 1px solid var(--line); }
+  .migration-details h3 { margin-top: 16px; }
+  .migration-content .migration-reference { font-size: 14px; margin-top: 18px; }
+  .migration-table-scroll { overflow-x: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 1.7; }
+  th, td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead { background: var(--surface); }
+  th { font-weight: 550; }
+  td { color: var(--muted); min-width: 180px; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  @media (max-width: 900px) {
+    .migration-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .migration-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px 18px; border-left: 0; padding: 0 0 20px; border-bottom: 1px solid var(--line); }
+    .migration-content { max-width: none; }
+  }
+  @media (max-width: 560px) {
+    .migration-content h2 { font-size: 23px; }
+    .migration-details { padding-inline: 16px; }
+    th, td { padding: 12px; }
+  }
+</style>
