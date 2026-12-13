@@ -4,7 +4,7 @@ import { cp, mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { repository, syncRelease } from './sync-release.mjs';
+import { repository, syncRelease, parseReleaseTag } from './sync-release.mjs';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -40,14 +40,14 @@ async function command(file, args, cwd = root) {
 export function validateRequestedRelease(result, { releaseTag, releaseBuild } = {}) {
   if (!result) throw new Error('No verified release available; nothing published');
   for (const id of ['notes', 'editor']) {
-    if (releaseTag && `v${result[id]?.version}` !== releaseTag) throw new Error(`Latest verified ${id} release differs from requested ${releaseTag}; nothing published`);
+    if (releaseTag && (result[id]?.tag ?? `v${result[id]?.version}`) !== releaseTag) throw new Error(`Latest verified ${id} release differs from requested ${releaseTag}; nothing published`);
     if (releaseBuild && result[id]?.build !== releaseBuild) throw new Error(`Verified ${id} build differs from requested ${releaseBuild}; nothing published`);
   }
 }
 
 export async function buildPages({ releaseTag, releaseBuild, expectedRepository } = {}) {
   if (expectedRepository && expectedRepository !== repository) throw new Error('Publisher repository differs from the requested target');
-  if (releaseTag && !/^v\d+\.\d+(?:\.\d+)?$/.test(releaseTag)) throw new Error('Invalid requested release tag');
+  if (releaseTag && !parseReleaseTag(releaseTag)) throw new Error('Invalid requested release tag');
   if (releaseBuild && !/^[1-9]\d*$/.test(releaseBuild)) throw new Error('Invalid requested build number');
   const sourceCommit = await command('git', ['rev-parse', 'HEAD']);
   const result = await syncRelease(join(root, 'src/data/releases.json'), releaseFetch, join(root, 'public/updates'));
@@ -55,7 +55,7 @@ export async function buildPages({ releaseTag, releaseBuild, expectedRepository 
   process.stdout.write(await command('npm', ['test']) + '\n');
   process.stdout.write(await command('npm', ['run', 'verify']) + '\n');
   const version = result.notes.version;
-  return { schema: 2, repository, tag: `v${version}`, version, build: result.notes.build ?? null, sourceCommit };
+  return { schema: 2, repository, tag: result.notes.tag, version, build: result.notes.build ?? null, sourceCommit };
 }
 
 export async function publish(options = {}) {

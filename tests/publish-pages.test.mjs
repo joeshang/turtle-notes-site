@@ -39,3 +39,10 @@ test('Actions token is used only for API reads and authentication errors fail cl
   assert.equal(calls[0].options.headers.Authorization, 'Bearer test-token');
   await assert.rejects(readGitHubApi('repos/example/site/releases', 'test-token', async () => new Response('', { status: 403 })), /403/);
 });
+
+test('workflow distinguishes a rebuild from the original version tag', () => {
+  const product = { version: '1.3.0', tag: 'v1.3.0-build.14', build: '14' };
+  const result = { notes: product, editor: product };
+  validateRequestedRelease(result, { releaseTag: product.tag, releaseBuild: product.build });
+  assert.throws(() => validateRequestedRelease(result, { releaseTag: 'v1.3.0' }), /differs/);
+});
