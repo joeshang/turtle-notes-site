@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repository, verifyRelease, syncRelease } from '../scripts/sync-release.mjs';
 const hash = value => createHash('sha256').update(value).digest('hex');
-function fixture(version = '1.2.0', architecture = 'arm64') {
+function fixture(version = '1.2.0', architecture = 'arm64', tag = `v${version}`) {
   const files = new Map();
   const products = ['notes', 'editor'].map(id => {
     const filename = `${id}-${version}-3-${architecture}-release.dmg`;
@@ -14,12 +14,12 @@ function fixture(version = '1.2.0', architecture = 'arm64') {
     const sha256 = hash(data), checksumFilename = `${filename}.sha256`;
     files.set(checksumFilename, Buffer.from(`${sha256}  ${filename}\n`));
     const feed = `${id}-${architecture}-appcast.xml`;
-    const xml = Buffer.from(`<?xml version="1.0"?><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><sparkle:version>3</sparkle:version><sparkle:shortVersionString>${version}</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><enclosure url="https://github.com/${repository}/releases/download/v${version}/${filename}" length="${data.length}" sparkle:edSignature="${Buffer.alloc(64).toString('base64')}"/></item></channel></rss>`);
+    const xml = Buffer.from(`<?xml version="1.0"?><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><sparkle:version>3</sparkle:version><sparkle:shortVersionString>${version}</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><enclosure url="https://github.com/${repository}/releases/download/${tag}/${filename}" length="${data.length}" sparkle:edSignature="${Buffer.alloc(64).toString('base64')}"/></item></channel></rss>`);
     files.set(feed, xml);
     return { id, filename, checksumFilename, sha256, bytes: data.length, architecture, minimumMacOS: '14.0', build: '3',
       update: { filename: feed, bytes: xml.length, sha256: hash(xml) } };
   });
-  const data = { schema: 1, repository, tag: `v${version}`, version, products };
+  const data = { schema: 1, repository, tag, version, products };
   const release = { tag_name: data.tag, draft: false, prerelease: false };
   const refresh = () => {
     const metadata = Buffer.from(JSON.stringify(data)); files.set('turtle-downloads.json', metadata);
@@ -83,4 +83,20 @@ for (const [name, transform] of [
   const xml = Buffer.from(transform(f.files.get(feed.filename).toString('utf8')));
   f.files.set(feed.filename, xml); feed.bytes = xml.length; feed.sha256 = hash(xml); f.refresh();
   await assert.rejects(verifyRelease(f.release, f.fetcher), /Appcast|appcast/);
+});
+test('a stable rebuild takes precedence over the original tag of the same version', async () => {
+  const original = fixture(), rebuild = fixture('1.2.0', 'arm64', 'v1.2.0-build.3');
+  const root = await mkdtemp(join(tmpdir(), 'turtle-rebuild-'));
+  const fetcher = url => url.startsWith('https://api.github.com/') ? Response.json([original.release, rebuild.release]) :
+    (url.includes('/v1.2.0-build.3/') ? rebuild.fetcher(url) : original.fetcher(url));
+  try {
+    const result = await syncRelease(join(root, 'releases.json'), fetcher, join(root, 'updates'));
+    assert.equal(result.notes.version, '1.2.0');
+    assert.equal(result.editor.tag, rebuild.release.tag_name);
+    assert.match(result.notes.downloadURL, /\/v1\.2\.0-build\.3\//);
+  } finally { await rm(root, { recursive: true }); }
+});
+test('reject a rebuild tag that differs from the product build', async () => {
+  const f = fixture('1.2.0', 'arm64', 'v1.2.0-build.4');
+  await assert.rejects(verifyRelease(f.release, f.fetcher), /tag build/);
 });

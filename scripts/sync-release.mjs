@@ -6,6 +6,12 @@ import { DOMParser } from '@xmldom/xmldom';
 
 export const repository = 'joeshang/turtle-notes-site';
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?$/;
+// A new signed build can keep the display version without overwriting an existing release.
+export function parseReleaseTag(tag) {
+  const match = /^v([\d.]+)(?:-build\.([1-9]\d*))?$/.exec(tag);
+  if (!match || !versionPattern.test(match[1]) || !Number.isSafeInteger(Number(match[2] ?? 0))) return null;
+  return { version: match[1], build: match[2] };
+}
 function requireValue(condition, message) { if (!condition) throw new Error(message); }
 const hash = value => createHash('sha256').update(value).digest('hex');
 const downloadURL = (tag, name) => `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
@@ -64,7 +70,8 @@ async function verifyDmg(fetcher, asset, record, tag) {
   }
 }
 export async function verifyRelease(release, fetcher = fetch, feeds = new Map()) {
-  requireValue(!release.draft && !release.prerelease && release.tag_name?.startsWith('v') && versionPattern.test(release.tag_name.slice(1)), 'Not a stable published release');
+  const tag = parseReleaseTag(release.tag_name);
+  requireValue(!release.draft && !release.prerelease && tag, 'Not a stable published release');
   const assets = new Map();
   for (const asset of release.assets ?? []) {
     requireValue(!assets.has(asset.name) && asset.state === 'uploaded', 'Duplicate or incomplete asset');
@@ -77,10 +84,11 @@ export async function verifyRelease(release, fetcher = fetch, feeds = new Map())
   requireValue(release.body?.includes(`<!-- turtle-public-release:${digest} -->`), 'Metadata provenance differs from release');
   if (metadata.digest) requireValue(metadata.digest === `sha256:${digest}`, 'Metadata digest mismatch');
   const data = JSON.parse(bytes.toString('utf8'));
-  requireValue(data.schema === 1 && data.repository === repository && data.tag === release.tag_name && data.version === release.tag_name.slice(1), 'Metadata repository, schema or version mismatch');
+  requireValue(data.schema === 1 && data.repository === repository && data.tag === release.tag_name && data.version === tag.version, 'Metadata repository, schema or version mismatch');
   requireValue(Array.isArray(data.products) && data.products.length === 2, 'Expected two products');
   const result = {}; const expected = new Set(['turtle-downloads.json']);
   for (const record of data.products) {
+    if (tag.build) requireValue(record.build === tag.build && record.update, 'Release tag build differs from product or lacks appcast');
     requireValue(['notes', 'editor'].includes(record.id) && !result[record.id], 'Duplicate or unknown product');
     requireValue(typeof record.filename === 'string' && /^[\p{L}\p{N}][\p{L}\p{N}_.-]*-release\.dmg$/u.test(record.filename) && record.checksumFilename === `${record.filename}.sha256`, 'Invalid artifact name');
     requireValue(/^[a-f0-9]{64}$/.test(record.sha256) && Number.isSafeInteger(record.bytes) && record.bytes > 0, 'Invalid digest or size');
@@ -108,7 +116,7 @@ export async function verifyRelease(release, fetcher = fetch, feeds = new Map())
     }
     expected.add(record.filename); expected.add(record.checksumFilename);
     result[record.id] = {
-      version: data.version, minimumMacOS: record.minimumMacOS,
+      tag: data.tag, version: data.version, minimumMacOS: record.minimumMacOS,
       ...(record.build === undefined ? {} : { build: record.build }),
       architecture: record.architecture === 'arm64' ? 'Apple Silicon' : 'Intel',
       downloadURL: downloadURL(data.tag, record.filename), checksumURL: downloadURL(data.tag, record.checksumFilename),
@@ -123,10 +131,11 @@ export async function syncRelease(destination = 'src/data/releases.json', fetche
   const response = await request(fetcher, `https://api.github.com/repos/${repository}/releases?per_page=100`);
   const releases = await response.json();
   requireValue(Array.isArray(releases), 'Invalid release list');
-  const candidates = releases.filter(item => !item.draft && !item.prerelease && versionPattern.test(item.tag_name?.slice(1)) && item.tag_name.startsWith('v'));
+  const candidates = releases.filter(item => !item.draft && !item.prerelease && parseReleaseTag(item.tag_name));
   candidates.sort((a, b) => {
-    const av = a.tag_name.slice(1).split('.').map(Number), bv = b.tag_name.slice(1).split('.').map(Number);
-    return (bv[0] - av[0]) || (bv[1] - av[1]) || ((bv[2] ?? 0) - (av[2] ?? 0));
+    const left = parseReleaseTag(a.tag_name), right = parseReleaseTag(b.tag_name);
+    const av = left.version.split('.').map(Number), bv = right.version.split('.').map(Number);
+    return (bv[0] - av[0]) || (bv[1] - av[1]) || ((bv[2] ?? 0) - (av[2] ?? 0)) || (Number(right.build ?? 0) - Number(left.build ?? 0));
   });
   if (!candidates.length) { console.log('No stable public release yet; existing download configuration retained.'); return null; }
   const feeds = new Map();
