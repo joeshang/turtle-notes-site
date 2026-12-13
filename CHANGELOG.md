@@ -1,17 +1,18 @@
 # 更新日志
 
-## [1.3.0](https://github.com/joeshang/turtle-notes-site/releases/tag/v1.3.0-build.14) · 构建 14 — 2026-12-13
+## [1.3.0](https://github.com/joeshang/turtle-notes-site/releases/tag/v1.3.0) · 构建 15 — 2026-12-13
 
 - 龙龟笔记新增多维表格，可切换视图、调整列宽并查看汇总。
 - 在「笔记关联」中查看双向链接和局部关系图，或打开全库关系图浏览笔记之间的联系。
-- 新增「今日笔记」入口，支持自定义日期标题格式。精简侧栏，移除归档入口。
+- 「今日笔记」支持自定义日期标题。首次编辑或添加附件后才保存到收件箱，点开看看就离开不会留下空笔记。再次点击可定位到已有笔记并继续书写。
+- 精简侧栏，移除归档入口。
 - 新增 Notion、印象笔记 / Evernote、OneNote、Apple 备忘录、Apple 手记和 Logseq 导入，改进单篇分享与全库导出。
 - 支持将笔记发布为网页，新增 turtle-notes-cli 和 turtle-notes-mcp 工具。
 - 改进 Markdown 编辑和滚动位置保持，修复 Mermaid、LaTeX 及附件显示问题。
 
-已安装 1.3.0（构建 13）的用户可在应用内检查更新。
+已安装 1.3.0 构建 13 或 14 的用户，可在应用内选择「检查更新」获取构建 15。
 
-## [1.3.0](https://github.com/joeshang/turtle-notes-site/releases/tag/v1.3.0) — 2026-11-29
+## 1.3.0 · 构建 13 — 2026-11-29
 
 ### 龙龟笔记
 
