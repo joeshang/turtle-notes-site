@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 龙龟笔记 | `SITE_PRODUCT=notes npm run dev` | `dist-sites/notes/` |
 | 龙龟编辑器 | `SITE_PRODUCT=editor npm run dev` | `dist-sites/editor/` |
-| [综合站](https://joeshang.github.io/turtle-notes-site/) | `npm run dev` | `dist/` |
+| 综合预览（仅本地） | `npm run dev` | `dist/` |
 
 产品站使用根路径，综合站使用 `/turtle-notes-site/`。核对截图、图标和下载链接时，先构建，再用相同的 `SITE_PRODUCT` 运行 `npm run preview`。
 
@@ -31,8 +31,10 @@ npm run dry-run:sites   # 预检 Cloudflare 部署，不上传
 
 ## 发布
 
-推送到 `main` 后，[Pages 工作流](.github/workflows/pages.yml)校验最新稳定版、发布综合站和 Sparkle 更新清单。成功后，[产品站工作流](.github/workflows/sites.yml)将两个站点部署到 Cloudflare Workers Static Assets，并核对线上文件。PR 只运行检查。
+[发布工作流](.github/workflows/sites.yml)在推送到 `main` 或手动派发时运行。PR 仅测试、构建和预检，不部署。
 
-首页直接链接到 GitHub Releases 的 DMG 和笔记的 App Store 页面。`/downloads/` 保留给旧链接、SHA-256 校验和发布脚本。预览使用[下载快照](src/data/releases.json)，正式构建由[同步脚本](scripts/sync-release.mjs)校验并更新。
+- `npm run build:release` 校验公开 Release 的安装包、校验和及 Sparkle 清单，再生成两个产品站。Mac 发版脚本通过协议 v3 派发 `sites.yml`，并核对两个站点的 `deployment.json`。
+- Cloudflare Workers Static Assets 分别部署 `dist-sites/notes/` 和 `dist-sites/editor/`。首页直接链接到 GitHub Releases 和 App Store，`/downloads/` 提供校验文件和系统要求。
+- GitHub Pages 只部署 `dist-sites/feeds/` 中的 `updates/<产品>/<架构>/appcast.xml`，供已安装的 Mac 应用检查更新。综合预览、跳转页和部署回执均不上传到 Pages。
 
-Cloudflare 部署需要仓库变量 `CLOUDFLARE_ACCOUNT_ID` 和密钥 `CLOUDFLARE_API_TOKEN`。缺少配置时工作流只做校验。请勿提交令牌、安装包或生成的更新清单。
+Cloudflare 需要仓库变量 `CLOUDFLARE_ACCOUNT_ID` 和密钥 `CLOUDFLARE_API_TOKEN`，GitHub Pages 的发布源应设为 GitHub Actions。请勿提交令牌、安装包或生成的更新清单。

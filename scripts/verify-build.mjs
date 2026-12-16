@@ -72,14 +72,22 @@ async function inspect(dir) {
   }
 }
 await inspect(root);
+const releases = JSON.parse(await readFile('src/data/releases.json', 'utf8'));
 const home = await readFile(join(root, 'index.html'), 'utf8');
 assert.doesNotMatch(home, /--preview:|data:image\/webp;base64,/, 'Do not inline blurred screenshot placeholders');
 if (product) {
   const other = product === 'notes' ? 'editor' : 'notes';
-  assert(home.includes(`href="https://${other}.shellcosmos.com/"`));
+  const header = home.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+  assert(header.includes(`href="https://${other}.shellcosmos.com/"`), 'Link to the other product in the header');
   assert(!home.includes(`id="${other}"`));
   assert(!home.includes('class="product-choice"'));
-  assert(!(await readdir(root)).includes('updates'));
+  const files = await readdir(root);
+  if (files.includes('deployment.json')) {
+    const receipt = JSON.parse(await readFile(join(root, 'deployment.json'), 'utf8'));
+    assert.equal(receipt.tag, releases[product].tag);
+    assert.equal(receipt.build, releases[product].build);
+  }
+  assert(!files.includes('updates'));
   if (product === 'editor') {
     assert(!(await readdir(root)).some(dir => ['web-clipper', 'import'].includes(dir)));
     assert(!home.includes('龙龟剪藏'));
@@ -120,7 +128,6 @@ if (product) {
   const headers = await readFile(join(root, '_headers'), 'utf8');
   assert.match(headers, /\/optimized\/\*\n +Cache-Control: public, max-age=31536000, immutable/);
 }
-const releases = JSON.parse(await readFile('src/data/releases.json', 'utf8'));
 const changelog = await readFile(join(root, 'changelog/index.html'), 'utf8');
 const downloadPage = await readFile(join(root, 'downloads/index.html'), 'utf8');
 assert(downloadPage.includes(`href="${base}changelog/"`), 'Download page must link to the changelog');
@@ -132,11 +139,13 @@ const expectedVersions = [...changelogSource.matchAll(/^## \[?(\d+\.\d+\.\d+)/gm
   .filter(version => !/^(0\.\d+|1\.[012])\./.test(version));
 assert.deepEqual(listedVersions, expectedVersions, 'Show all builds starting with 1.3.0');
 const hero = home.match(/<section class="hero container"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+if (product === 'editor') assert.doesNotMatch(hero, /href="#editor"/, 'Keep the feature shortcut in the navigation only');
 if (product !== 'editor') assert.match(hero, /href="https:\/\/apps\.apple\.com\/[^"]+\/id6826869505"/, 'Link directly to the Notes App Store listing');
 for (const id of product ? [product] : ['notes', 'editor']) {
   if (releases[id]) {
     const href = `href="${releases[id].downloadURL}"`;
     assert(hero.includes(href), `${id}: the homepage must link directly to the installer`);
+    if (product) assert.equal(home.split(href).length - 1, 1, `${id}: show only one installer link on the homepage`);
     assert(downloadPage.includes(href), `${id}: download details must offer the same installer`);
     assert(downloadPage.includes(`href="${releases[id].checksumURL}"`), `${id}: missing checksum download`);
   }

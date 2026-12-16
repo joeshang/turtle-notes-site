@@ -1,12 +1,28 @@
 name: ShellCosmos product sites
+run-name: Sites ${{ inputs.request_id || github.run_id }} ${{ inputs.release_tag || 'latest' }}
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
-  workflow_run:
-    workflows: [Build and deploy GitHub Pages]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Expected public release tag; empty selects latest
+        type: string
+        required: false
+      release_build:
+        description: Expected build number for both products
+        type: string
+        required: false
+      source_sha:
+        description: Website source revision selected by release.sh
+        type: string
+        required: false
+      request_id:
+        description: Unique release.sh request identifier
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -17,14 +33,7 @@ concurrency:
 
 jobs:
   sites:
-    # Never run code from a PR in a privileged workflow_run context.
-    if: >-
-      github.event_name == 'pull_request' ||
-      (github.ref == 'refs/heads/main' &&
-       (github.event_name == 'workflow_dispatch' ||
-        (github.event.workflow_run.conclusion == 'success' &&
-         github.event.workflow_run.head_repository.full_name == github.repository &&
-         contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event))))
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,18 +44,26 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Verify the latest published downloads
+      - run: npm test && npm run check
+      - name: Build preview without publishing
+        if: github.event_name == 'pull_request'
+        run: npm run build:sites
+      - name: Build verified product sites and update feeds
         if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          node --input-type=module <<'JS'
-          import { releaseFetch } from './scripts/publish-pages.mjs';
-          import { syncRelease } from './scripts/sync-release.mjs';
-          if (!await syncRelease('src/data/releases.json', releaseFetch)) throw new Error('No verified release');
-          JS
-      - run: npm run build:sites
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_BUILD: ${{ inputs.release_build }}
+          RELEASE_REQUEST_ID: ${{ inputs.request_id }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
+          RELEASE_SOURCE_SHA: ${{ inputs.source_sha }}
+        run: npm run build:release
       - run: npm run dry-run:sites
+      - name: Upload only verified Sparkle XML files
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist-sites/feeds
       - name: Deploy Workers Static Assets
         if: github.event_name != 'pull_request'
         env:
@@ -54,20 +71,33 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::notice::Cloudflare credentials not configured. Verified builds only."
-            exit 0
+            echo "::error::Cloudflare credentials not configured."
+            exit 1
           fi
           npm run deploy:sites
           for product in notes editor; do
             host="$product.shellcosmos.com"
-            for resource in index.html downloads/index.html sitemap.xml; do
+            cd "$GITHUB_WORKSPACE/dist-sites/$product"
+            for resource in index.html downloads/index.html sitemap.xml deployment.json; do
               url="https://$host/${resource%index.html}"
               for delay in 0 3 8 15; do
                 sleep "$delay"
-                curl --fail --silent --show-error --retry 2 --max-time 30 "$url" -o "$RUNNER_TEMP/live"
-                if cmp -s "dist-sites/$product/$resource" "$RUNNER_TEMP/live"; then break; fi
+                curl --fail --silent --show-error --retry 2 --max-time 30 "$url" -o "$RUNNER_TEMP/live" || continue
+                if cmp -s "$resource" "$RUNNER_TEMP/live"; then break; fi
               done
-              cmp "dist-sites/$product/$resource" "$RUNNER_TEMP/live"
+              cmp "$resource" "$RUNNER_TEMP/live"
               echo "Verified $url"
             done
           done
+
+  update-feeds:
+    name: Publish Sparkle XML to GitHub Pages
+    needs: sites
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
