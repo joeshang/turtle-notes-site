@@ -9,6 +9,7 @@ export default defineConfig({
   base: product ? '/' : '/turtle-notes-site',
   outDir: product ? `./dist-sites/${product}` : './dist',
   output: 'static',
+  build: { inlineStylesheets: product ? 'always' : 'auto' },
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   vite: { define: { 'import.meta.env.SITE_PRODUCT': JSON.stringify(product || 'pages') } },

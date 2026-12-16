@@ -1,5 +1,6 @@
 ---
-import { screenPreviews } from '../lib/previews';
+import { mobileMedia, mobileSizes, screenshotSources } from '../lib/previews';
+import { placeholder } from '../lib/inline-images';
 import { screenshotName, screenshotURL } from '../lib/screenshots';
 
 interface Props { product: 'notes' | 'editor'; }
@@ -42,19 +43,20 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
   </div>
   {scenes.map(scene =>
     <div data-panel={scene.id} hidden={scene.id !== 'app'}>
-      {modes.map(mode => {
+      {modes.map(async mode => {
         const src = screenshotURL(product, scene.id, mode.id);
-        const variants = screenPreviews(screenshotName(product, scene.id, mode.id));
+        const file = screenshotName(product, scene.id, mode.id);
+        const sources = screenshotSources(file);
+        const backdrop = await placeholder(file);
         const alt = `${name}${mode.label}界面，${scene.detail}。`;
-        return <a class="screenshot-link" href={src} target="_blank" rel="noopener"
+        return <a class="screenshot-link" href={src} style={{ '--preview': backdrop }} target="_blank" rel="noopener"
           data-appearance={mode.id} hidden={mode.id !== 'light'}
           aria-label={`查看${name}「${scene.label}」${mode.label}原图（新窗口）`}>
           <template>
             <picture>
-              {notes && <source type="image/webp" media="(max-width: 680px)"
-                srcset={variants.map(v => `${v.url} ${v.width}w`).join(', ')}
-                sizes="calc(100vw - 66px)" />}
-              <source type="image/webp" srcset={variants.at(-1)?.url} />
+              {sources.mobile && <source type="image/webp" media={mobileMedia}
+                srcset={sources.mobile} sizes={mobileSizes} />}
+              <source type="image/webp" srcset={sources.full} />
               <img class="app-screenshot" src={src} width={notes ? 2400 : 1980} height={1520}
                 alt={alt} decoding="async" />
             </picture>
@@ -71,6 +73,38 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
   </figcaption>}
 </figure>
 <script>
+  function showPicture(link: HTMLAnchorElement, template: HTMLTemplateElement) {
+    const content = template.content.cloneNode(true) as DocumentFragment;
+    const image = content.querySelector('img')!;
+    let attempts = 0;
+    image.addEventListener('load', () => {
+      link.dataset.state = 'ready';
+    });
+    image.addEventListener('error', () => {
+      link.dataset.state = 'loading';
+      if (attempts >= 2) {
+        link.dataset.state = 'unavailable';
+        return;
+      }
+      const failed = new URL(image.currentSrc || image.src);
+      const attempt = ++attempts;
+      window.setTimeout(() => {
+        if (image.naturalWidth || !image.isConnected) return;
+        if (link.closest('[hidden]')) {
+          // Restart on demand instead of retrying a scene the reader left.
+          link.replaceChildren(template);
+          return;
+        }
+        failed.searchParams.set('retry', '1');
+        image.src = attempt === 1 ? failed.href : link.href;
+        link.querySelectorAll('source').forEach(source => source.remove());
+      }, attempt * 650);
+    });
+    // Keep the inert original for a later selection if a background retry is cancelled.
+    link.dataset.state = 'loading';
+    template.replaceWith(content);
+  }
+
   for (const preview of document.querySelectorAll<HTMLElement>('[data-app-preview]')) {
     let chosen: string | undefined;
     let scene = 'app';
@@ -80,11 +114,11 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
         element.hidden = (element.dataset.panel ?? element.dataset.caption) !== scene;
       }
       // A template keeps the preload scanner from fetching both themes or inactive scenes.
-      for (const link of preview.querySelectorAll<HTMLElement>('[data-appearance]')) {
+      for (const link of preview.querySelectorAll<HTMLAnchorElement>('[data-appearance]')) {
         link.hidden = link.dataset.appearance !== mode;
         if (!link.hidden && !link.closest('[hidden]')) {
           const template = link.querySelector('template');
-          if (template) template.replaceWith(template.content);
+          if (template) showPicture(link, template);
         }
       }
       for (const button of preview.querySelectorAll('button')) {
@@ -103,7 +137,22 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
   }
 </script>
 <style>
-  .screenshot-link { aspect-ratio: 2400 / 1520; }
+  .screenshot-link { position: relative; aspect-ratio: 2400 / 1520; }
+  .screenshot-link::before {
+    content: ""; position: absolute; inset: -8px; background: var(--preview) center / cover;
+    filter: blur(8px); pointer-events: none;
+  }
+  .screenshot-link picture { position: relative; display: block; opacity: 0; }
+  .screenshot-link[data-state="ready"] picture { opacity: 1; }
+  .screenshot-link[data-state="ready"]::before { opacity: 0; }
+  .screenshot-link noscript img { position: relative; }
+  .screenshot-link[data-state="unavailable"]::after {
+    content: "截图加载失败，点击查看原图"; position: absolute; inset: 0; display: grid;
+    place-items: center; color: var(--ink); background: var(--surface);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .screenshot-link picture, .screenshot-link::before { transition: opacity 160ms ease; }
+  }
   .editor-showcase .screenshot-link { aspect-ratio: 1980 / 1520; }
   .showcase-toolbar { gap: 12px; align-items: center; flex-wrap: wrap; }
   .preview-hint { display: none; }

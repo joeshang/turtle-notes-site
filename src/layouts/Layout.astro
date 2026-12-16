@@ -1,19 +1,24 @@
 ---
 import { withBase } from '../lib/paths';
-import { headerIcon } from '../lib/previews';
-import { screenshotURL } from '../lib/screenshots';
+import { headerIcon, mobileMedia, mobileSizes, screenshotSources } from '../lib/previews';
+import { inlineIcon } from '../lib/inline-images';
+import { screenshotName, screenshotURL } from '../lib/screenshots';
 import '../styles/global.css';
 import { target, product, productDescription, siblingURL, siblingName } from '../lib/product';
 import { brand } from '../data/site';
 import Icon from '../components/Icon.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-interface Props { title?: string; description?: string; noindex?: boolean; }
+interface Props { preloadPreview?: boolean; title?: string; description?: string; noindex?: boolean; }
 const { title = '龙龟载文，落笔成章', description = product ? productDescription : brand.description, noindex = false } = Astro.props;
 const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const image = Astro.site ? new URL(screenshotURL(product?.id ?? 'notes', 'app', 'light'), Astro.site) : undefined;
 const path = Astro.url.pathname;
 const name = product?.chineseName ?? '龙龟';
-const icon = headerIcon(target === 'editor').url;
+const icon = product ? await inlineIcon(headerIcon(target === 'editor').file) : headerIcon(false).url;
+const firstPreview = product && Astro.props.preloadPreview ? {
+  light: screenshotSources(screenshotName(product.id, 'app', 'light')),
+  dark: screenshotSources(screenshotName(product.id, 'app', 'dark')),
+} : null;
 const navigation = product ? [
   ['功能', '/#' + product.id],
   ...(target === 'notes' ? [['网页剪藏', '/web-clipper/'], ['导入指南', '/import/']] : []),
@@ -24,6 +29,8 @@ const navigation = product ? [
 <!doctype html>
 <html lang="zh-CN">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
         let saved;
@@ -33,8 +40,22 @@ const navigation = product ? [
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {firstPreview && <script is:inline define:vars={{ firstPreview, mobileMedia, mobileSizes }}>
+      // Use the effective theme, including a saved preference that overrides the OS.
+      const source = firstPreview[document.documentElement.dataset.theme];
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.type = 'image/webp';
+      preload.fetchPriority = 'high';
+      if (source.mobile && matchMedia(mobileMedia).matches) {
+        preload.imageSizes = mobileSizes;
+        preload.imageSrcset = source.mobile;
+      } else {
+        preload.href = source.full;
+      }
+      document.head.append(preload);
+    </script>}
     <title>{title} | {name}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fafbfc" />

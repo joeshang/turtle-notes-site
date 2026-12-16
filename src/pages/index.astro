@@ -9,7 +9,7 @@ import FAQ from '../components/FAQ.astro';
 import AppPreview from '../components/AppPreview.astro';
 import { iosDownloadLinks, nativeRendering, products, webClipper } from '../data/site';
 ---
-<Layout title={product?.slogan ?? '龙龟，自在书写'}>
+<Layout preloadPreview title={product?.slogan ?? '龙龟，自在书写'}>
   {product ? <ProductHero product={product} /> : (
   <section class="hero container">
     <div class="hero-lead">

@@ -29,6 +29,9 @@ for (const page of pages) {
   const html = await readFile(join(root, page), 'utf8');
   if (product) {
     assert(!html.includes('joeshang.github.io/turtle-notes-site/'), page);
+    assert(!html.includes('rel="stylesheet"'), `${page}: render-blocking external stylesheet`);
+    assert(html.includes('.site-header{'), `${page}: missing inline layout styles`);
+    assert.equal(html.includes("preload.rel = 'preload'"), page === 'index.html', `${page}: only the homepage should preload screenshots`);
     if (page === '404.html' || page === 'downloads/index.html') assert(html.includes('noindex'));
     else assert(html.includes(`rel="canonical" href="${origin}/${page.replace(/index\.html$/, '')}"`), page);
     assert(html.includes(`property="og:image" content="${origin}/images/${product}-app.png`), page);
@@ -97,7 +100,11 @@ const optimized = await readdir(join(root, 'optimized'));
 if (product) {
   const favicon = home.match(/<link rel="icon" href="([^"]+)"/)?.[1];
   assert(favicon, 'Missing product favicon');
-  const { data, info } = await sharp(join(root, favicon)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const prefix = 'data:image/png;base64,';
+  assert(favicon.startsWith(prefix) && home.includes(`<img src="${favicon}"`), 'Share one inline icon between the tab and header');
+  const bytes = Buffer.from(favicon.slice(prefix.length), 'base64');
+  assert(bytes.length < 4096, 'Keep the inline icon small');
+  const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const alpha = (x, y) => data[(y * info.width + x) * info.channels + info.channels - 1];
   for (const x of [0, info.width - 1]) {
     for (const y of [0, info.height - 1]) assert.equal(alpha(x, y), 0, 'Favicon corners must be transparent');
@@ -148,6 +155,9 @@ for (const id of product ? [product] : ['notes', 'editor']) {
         const encoded = sharp(join(root, 'optimized', name));
         const output = await encoded.metadata();
         assert.equal(output.width, width);
+        if (product && scene === 'app') {
+          assert(home.split('</head>')[0].includes(`${base}optimized/${name}`), `Missing preload candidate for ${name}`);
+        }
         if (width === meta.width) {
           assert.equal(output.height, meta.height);
           assert.deepEqual(output.icc, meta.icc, `Color profile changed for ${file}`);

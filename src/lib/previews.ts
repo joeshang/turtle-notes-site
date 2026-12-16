@@ -19,6 +19,17 @@ export function screenPreviews(file: string) {
   return widths.map(width => preview(file, width, 'screen'));
 }
 
+export const mobileMedia = '(max-width: 680px)';
+export const mobileSizes = 'calc(100vw - 66px)';
+
+export function screenshotSources(file: string) {
+  const variants = screenPreviews(file);
+  return {
+    full: variants[variants.length - 1].url,
+    mobile: variants.length > 1 ? variants.map(v => `${v.url} ${v.width}w`).join(', ') : '',
+  };
+}
+
 export const heroMasks = [460, 920].map(width => preview('dragon-turtle-inspiration', width, 'mask'));
 export const headerIcon = (editor: boolean) => preview(editor ? 'editor-icon' : 'app-icon', 128, 'icon');
 export const maskStyle = { '--mask': `url("${heroMasks[0].url}")`, '--mask-hd': `url("${heroMasks[1].url}")` };
