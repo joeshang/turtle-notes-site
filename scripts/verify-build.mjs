@@ -29,10 +29,11 @@ for (const page of pages) {
   const html = await readFile(join(root, page), 'utf8');
   if (product) {
     assert(!html.includes('joeshang.github.io/turtle-notes-site/'), page);
-    if (page === '404.html') assert(html.includes('noindex'));
+    if (page === '404.html' || page === 'downloads/index.html') assert(html.includes('noindex'));
     else assert(html.includes(`rel="canonical" href="${origin}/${page.replace(/index\.html$/, '')}"`), page);
     assert(html.includes(`property="og:image" content="${origin}/images/${product}-app.png`), page);
   }
+  assert(!html.includes(`href="${base}downloads/`), `${page}: avoid the legacy download page`);
   assert.match(html, /<html lang="zh-CN"/);
   assert.match(html, /<title>[^<]+<\/title>/);
   assert.match(html, /name="description"/);
@@ -93,6 +94,16 @@ if (product !== 'editor') {
   assert.doesNotMatch(notes, /新版预览|今日笔记|仍在开发中/);
 }
 const optimized = await readdir(join(root, 'optimized'));
+if (product) {
+  const favicon = home.match(/<link rel="icon" href="([^"]+)"/)?.[1];
+  assert(favicon, 'Missing product favicon');
+  const { data, info } = await sharp(join(root, favicon)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const alpha = (x, y) => data[(y * info.width + x) * info.channels + info.channels - 1];
+  for (const x of [0, info.width - 1]) {
+    for (const y of [0, info.height - 1]) assert.equal(alpha(x, y), 0, 'Favicon corners must be transparent');
+  }
+  assert.equal(alpha(Math.floor(info.width / 2), 0), 255, 'Favicon must fill the top edge between corners');
+}
 for (const width of [460, 920]) {
   const mask = optimized.find(file => file.startsWith(`dragon-turtle-inspiration-${width}.`));
   assert(mask && home.includes(`${base}optimized/${mask}`), `Missing ${width}px mask`);
@@ -106,12 +117,18 @@ const changelog = await readFile(join(root, 'changelog/index.html'), 'utf8');
 const downloadPage = await readFile(join(root, 'downloads/index.html'), 'utf8');
 assert(downloadPage.includes(`href="${base}changelog/"`), 'Download page must link to the changelog');
 const changelogSource = await readFile('CHANGELOG.md', 'utf8');
-for (const [, version] of changelogSource.matchAll(/^## \[([\d.]+)\]/gm)) assert(changelog.includes(version), `Missing changelog version ${version}`);
+const listedVersions = [...changelog.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/g)]
+  .map(([, heading]) => heading.replace(/<[^>]+>/g, '').match(/^\d+\.\d+\.\d+/)?.[0]);
+const expectedVersions = [...changelogSource.matchAll(/^## \[?(\d+\.\d+\.\d+)/gm)]
+  .map(([, version]) => version)
+  .filter(version => !/^(0\.\d+|1\.[012])\./.test(version));
+assert.deepEqual(listedVersions, expectedVersions, 'Show all builds starting with 1.3.0');
+const hero = home.match(/<section class="hero container"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+if (product !== 'editor') assert.match(hero, /href="https:\/\/apps\.apple\.com\/[^"]+\/id6826869505"/, 'Link directly to the Notes App Store listing');
 for (const id of product ? [product] : ['notes', 'editor']) {
-  assert(home.includes(`href="${base}downloads/#${id}"`), `${id}: homepage must navigate to its section on the shared download page`);
   if (releases[id]) {
     const href = `href="${releases[id].downloadURL}"`;
-    assert(!home.includes(href), `${id}: installer links belong on the download page`);
+    assert(hero.includes(href), `${id}: the homepage must link directly to the installer`);
     assert(downloadPage.includes(href), `${id}: download details must offer the same installer`);
     assert(downloadPage.includes(`href="${releases[id].checksumURL}"`), `${id}: missing checksum download`);
   }
@@ -154,7 +171,8 @@ if (product !== 'editor') {
   }
 }
 const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
-for (const page of pages.filter(path => path !== '404.html')) {
+assert(!sitemap.includes(`${base}downloads/`), 'Legacy download page is not a navigation destination');
+for (const page of pages.filter(path => path !== '404.html' && path !== 'downloads/index.html')) {
   assert(sitemap.includes(`<loc>${origin}${base}${page.replace(/index\.html$/, '')}</loc>`), page);
 }
 if (product === 'editor') assert.doesNotMatch(sitemap, /web-clipper|\/import\//);

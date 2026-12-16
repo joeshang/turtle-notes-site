@@ -4,7 +4,8 @@ import { withBase } from './paths';
 
 // The URL includes the input, width and recipe revision because these files are immutable.
 function preview(file: string, width: number, kind: 'screen' | 'icon' | 'mask') {
-  const hash = createHash('sha256').update(`v1:${kind}:${width}:`)
+  const revision = kind === 'icon' ? 'v2' : 'v1';
+  const hash = createHash('sha256').update(`${revision}:${kind}:${width}:`)
     .update(readFileSync(`public/images/${file}.png`)).digest('hex').slice(0, 12);
   const name = `${file}-${width}.${hash}.${kind === 'icon' ? 'png' : 'webp'}`;
   return { file, width, kind, name, url: withBase(`/optimized/${name}`) };

@@ -20,7 +20,12 @@ export const GET: APIRoute = async ({ props }) => {
   const { file, width, kind } = props as Preview;
   const input = sharp(`public/images/${file}.png`).resize({ width, withoutEnlargement: true });
   if (kind === 'icon') {
-    const png = await input.png({ compressionLevel: 9 }).toBuffer();
+    // Browser tabs use this PNG directly, without the header's CSS border radius.
+    const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="15" fill="white"/>
+    </svg>`);
+    const png = await input.composite([{ input: mask, blend: 'dest-in' }])
+      .png({ compressionLevel: 9 }).toBuffer();
     return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
   }
   // The illustration is a CSS alpha mask. Its RGB channels never reach the display.

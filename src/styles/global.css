@@ -167,12 +167,9 @@
   @media (max-width: 680px) {
     html { scroll-padding-top: 24px; }
     .container { width: calc(100% - 40px); }
-    .header-inner { height: 77px; gap: 12px; }
     .brand { font-size: 17px; gap: 8px; }
     .brand img { width: 33px; height: 33px; }
     .brand small { font-size: 8px; letter-spacing: .1em; }
-    .header-inner nav { gap: 16px; margin-right: 0; font-size: 11px; }
-    .header-inner nav a:last-child { display: none; }
     .nav-cta { display: none; }
     .hero { padding-top: 44px; }
     .hero-lead { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -285,7 +282,6 @@
 }
 @layer responsive {
   @media (max-width: 680px) {
-    .header-inner nav { display: none; }
     .preview-modes button { padding: 3px 8px; font-size: 10px; }
   }
 }
@@ -319,7 +315,6 @@
   .download-checksum:hover { text-decoration: underline; }
   .download-ios { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 24px; scroll-margin-top: 30px; }
   .download-ios h3 { font-size: 16px; font-weight: 600; }
-  .download-note { color: var(--muted); font-size: 13px; line-height: 1.9; }
 }
 @layer responsive {
   @media (max-width: 680px) {
@@ -351,7 +346,6 @@
   .clipper-callout-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
   .clipper-callout-actions .button { white-space: nowrap; }
   .clipper-callout-actions .text-link { font-size: 12px; }
-  .clipper-download-note { margin-top: 18px; }
   .clipper-hero { padding-block: 64px 42px; }
   .clipper-identity { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
   .clipper-identity p { font-size: 19px; font-weight: 600; }
@@ -390,6 +384,12 @@
     .clipper-callout { gap: 18px; padding: 24px; }
     .clipper-callout h3 { font-size: 16px; }
     .clipper-callout p { font-size: 12px; }
+  }
+  @media (max-width: 800px) {
+    .header-inner { height: auto; flex-wrap: wrap; gap: 6px 16px; padding-top: 16px; }
+    .header-inner .theme-toggle { margin-left: auto; }
+    .header-inner nav { order: 1; flex-basis: 100%; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .header-inner nav a { display: flex; align-items: center; min-height: 44px; }
   }
   @media (max-width: 680px) {
     .clipper-callout { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 18px; padding: 22px; margin-top: 28px; }

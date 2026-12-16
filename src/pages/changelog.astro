@@ -1,12 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Content as Changelog } from '../../CHANGELOG.md';
+import { compiledContent } from '../../CHANGELOG.md';
 import { withBase } from '../lib/paths';
+
+// Keep the full release history in CHANGELOG.md, including multiple builds per version.
+const changelog = (await compiledContent()).split(/(?=<h2\b)/).filter(section => {
+  const heading = section.split('</h2>', 1)[0].replace(/<[^>]+>/g, '').trim();
+  const version = heading.match(/^(\d+)\.(\d+)\./);
+  if (!version) return true;
+  const [, major, minor] = version.map(Number);
+  return major > 1 || (major === 1 && minor >= 3);
+}).join('');
 ---
-<Layout title="更新日志" description="查看龙龟笔记与龙龟编辑器的当前及历史版本更新。">
+<Layout title="更新日志" description="查看自 1.3.0 起的版本更新。">
   <article class="changelog container">
-    <a class="back-link" href={withBase('/downloads/')}>返回下载页</a>
-    <Changelog />
+    <a class="back-link" href={withBase('/')}>返回首页</a>
+    <Fragment set:html={changelog} />
   </article>
 </Layout>
 <style>

@@ -1,9 +1,8 @@
 ---
 import { maskStyle } from '../lib/previews';
 import Icon from './Icon.astro';
-import { withBase } from '../lib/paths';
-import { productDescription } from '../lib/product';
-import type { Product } from '../data/site';
+import { productIntro } from '../lib/product';
+import { iosDownloadLinks, type Product } from '../data/site';
 interface Props { product: Product }
 const { product } = Astro.props;
 const [lead, emphasis] = product.slogan.split('，');
@@ -15,11 +14,13 @@ const [lead, emphasis] = product.slogan.split('，');
         <span class="hero-slogan">{lead}<span class="title-period">，</span></span>
         <span class="hero-slogan"><span class="hero-emphasis">{emphasis}<span class="hand-line" aria-hidden="true"></span></span><span class="title-period">。</span></span>
       </h1>
-      <p>{productDescription}</p>
+      <p>{productIntro.map((line, index) => <>{index > 0 && <br />}{line}</>)}</p>
       <div class="hero-actions">
-        <a class="button button-primary" href={withBase(`/downloads/#${product.id}`)}><Icon name="down" size={17} />下载 macOS 版</a>
+        {product.release
+          ? <a class="button button-primary" href={product.release.downloadURL} title={`v${product.release.version} · macOS ${product.release.minimumMacOS}+ · ${product.release.architecture}`}><Icon name="down" size={17} />下载 macOS 版</a>
+          : <span>macOS 版准备中</span>}
         {product.id === 'notes'
-          ? <a class="button button-outline" href={withBase('/downloads/#ios')}>iPhone 和 iPad <Icon name="arrow" size={15} /></a>
+          ? iosDownloadLinks[0] && <a class="button button-outline" href={iosDownloadLinks[0].url} title={iosDownloadLinks[0].label}>iPhone 和 iPad <Icon name="arrow" size={15} /></a>
           : <a class="text-link" href="#editor">查看编辑体验 <Icon name="arrow" size={15} /></a>}
       </div>
     </div>

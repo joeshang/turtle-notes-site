@@ -3,5 +3,8 @@ import { target } from '../lib/product';
 import { faqs } from '../data/site';
 ---
 <div class="faq-list">
-  {faqs.filter(item => !item.notesOnly || target !== 'editor').map(({question, answer}) => <details><summary>{question}<span class="faq-plus" aria-hidden="true">+</span></summary><p>{answer}</p></details>)}
+  {faqs.map(({ question, answer }) => {
+    const text = typeof answer === 'string' ? answer : answer[target];
+    return text && <details><summary>{question}<span class="faq-plus" aria-hidden="true">+</span></summary><p>{text}</p></details>;
+  })}
 </div>

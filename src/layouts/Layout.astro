@@ -16,10 +16,10 @@ const name = product?.chineseName ?? '龙龟';
 const icon = headerIcon(target === 'editor').url;
 const navigation = product ? [
   ['功能', '/#' + product.id],
-  ...(target === 'notes' ? [['网页剪藏', '/web-clipper/']] : []),
+  ...(target === 'notes' ? [['网页剪藏', '/web-clipper/'], ['导入指南', '/import/']] : []),
   ['更新日志', '/changelog/'],
   ['支持', '/support/'],
-] : [['龙龟笔记', '/#notes'], ['龙龟编辑器', '/#editor'], ['龙龟剪藏', '/web-clipper/'], ['支持', '/support/']];
+] : [['龙龟笔记', '/#notes'], ['龙龟编辑器', '/#editor'], ['龙龟剪藏', '/web-clipper/'], ['导入指南', '/import/'], ['支持', '/support/']];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -57,7 +57,7 @@ const navigation = product ? [
       <div class="container header-inner">
         <a href={withBase('/')} class="brand" aria-label={name + '首页'}>
           <img src={icon} width="38" height="38" alt="" />
-          <span>{name}<small>{product?.name ?? '笔记与编辑器'}</small></span>
+          <span>{name}{!product && <small>笔记与编辑器</small>}</span>
         </a>
         <nav aria-label="主导航">
           {navigation.map(([label, href]) =>
@@ -65,14 +65,20 @@ const navigation = product ? [
           )}
         </nav>
         <ThemeToggle />
-        <a class="nav-cta" href={withBase('/downloads/')}>{product ? '下载' : '获取应用'} <Icon name="arrow" size={15} /></a>
+        {product
+          ? product.release && <a class="nav-cta" href={product.release.downloadURL}>下载 macOS 版 <Icon name="down" size={15} /></a>
+          : <a class="nav-cta" href={withBase('/#download')}>获取应用 <Icon name="arrow" size={15} /></a>}
       </div>
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer container">
       <div class="footer-inner">
         <span class="footer-copyright">© {new Date().getFullYear()} 龙龟</span>
-        <nav aria-label="页脚导航"> {product && <a href={siblingURL}>{siblingName}</a>}{target !== 'editor' && <a href={withBase('/import/')}>导入指南</a>}<a href={withBase('/support/')}>联系开发者</a><a href={withBase('/privacy/')}>隐私政策</a></nav>
+        <nav aria-label="页脚导航">
+          {product && <a href={siblingURL}>{siblingName}</a>}
+          <a href={withBase('/support/')}>联系开发者</a>
+          <a href={withBase('/privacy/')}>隐私政策</a>
+        </nav>
       </div>
     </footer>
   </body>

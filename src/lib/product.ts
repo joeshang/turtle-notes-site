@@ -5,6 +5,11 @@ export const product = products.find(item => item.id === target);
 export const sibling = target === 'notes' ? 'editor' : 'notes';
 export const siblingURL = `https://${sibling}.shellcosmos.com/`;
 export const siblingName = sibling === 'notes' ? '龙龟笔记' : '龙龟编辑器';
-export const productDescription = target === 'notes'
-  ? '在 Mac、iPhone 和 iPad 上写 Markdown 笔记，用标签、双向链接与关系图整理想法。'
-  : '在 Mac 上直接打开 Markdown 文件，专注写作，随时导出 PDF。';
+export const productIntro = [
+  '原生渲染，让 Markdown 书写流畅自然。',
+  target === 'notes'
+    ? '笔记保存在本机，可用 iCloud 同步，随时导出。'
+    : '在 Mac 上打开 Markdown 文件，写完导出 PDF。',
+  '完全免费，无订阅，无广告。',
+];
+export const productDescription = productIntro.join('');
