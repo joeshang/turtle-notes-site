@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
@@ -38,6 +39,9 @@ for (const page of pages) {
   assert(html.includes(`href="${base}support/"`), `${page}: missing support navigation`);
   assert.doesNotMatch(html, /github\.com\/joeshang\/turtle-notes(?:["/])/, 'Private App repository must not be a public download destination');
   for (const match of html.matchAll(/(?:href|src)="([^"\s]+)"/g)) await checkRef(match[1], page);
+  for (const [, srcset] of html.matchAll(/srcset="([^"]+)"/g)) {
+    for (const candidate of srcset.split(',')) await checkRef(candidate.trim().split(/\s+/)[0], page);
+  }
   for (const match of html.matchAll(/<img\b[^>]*>/g)) {
     const src = match[0].match(/src="([^"]+)"/)?.[1];
     const width = Number(match[0].match(/\bwidth="(\d+)"/)?.[1]);
@@ -88,6 +92,15 @@ if (product !== 'editor') {
   assert(features.some(([, item]) => item.includes('双向链接') && item.includes('全库关系图')), 'Keep links and graph in one feature');
   assert.doesNotMatch(notes, /新版预览|今日笔记|仍在开发中/);
 }
+const optimized = await readdir(join(root, 'optimized'));
+for (const width of [460, 920]) {
+  const mask = optimized.find(file => file.startsWith(`dragon-turtle-inspiration-${width}.`));
+  assert(mask && home.includes(`${base}optimized/${mask}`), `Missing ${width}px mask`);
+}
+if (product) {
+  const headers = await readFile(join(root, '_headers'), 'utf8');
+  assert.match(headers, /\/optimized\/\*\n +Cache-Control: public, max-age=31536000, immutable/);
+}
 const releases = JSON.parse(await readFile('src/data/releases.json', 'utf8'));
 const changelog = await readFile(join(root, 'changelog/index.html'), 'utf8');
 const downloadPage = await readFile(join(root, 'downloads/index.html'), 'utf8');
@@ -109,6 +122,22 @@ for (const id of product ? [product] : ['notes', 'editor']) {
       const version = createHash('sha256').update(await readFile(join(root, file))).digest('hex').slice(0, 12);
       const url = `${base}${file}?v=${version}`;
       assert(home.includes(`src="${url}"`) && home.includes(`href="${url}"`), `Missing preview or full-size link for ${file}`);
+      const source = sharp(join(root, file));
+      const meta = await source.metadata();
+      const widths = id === 'notes' ? [800, 1200, meta.width] : [meta.width];
+      for (const width of widths) {
+        const name = optimized.find(f => f.startsWith(`${id}-${scene}${suffix}-${width}.`) && f.endsWith('.webp'));
+        assert(name && home.includes(`${base}optimized/${name}`), `Missing ${width}px preview of ${file}`);
+        const encoded = sharp(join(root, 'optimized', name));
+        const output = await encoded.metadata();
+        assert.equal(output.width, width);
+        if (width === meta.width) {
+          assert.equal(output.height, meta.height);
+          assert.deepEqual(output.icc, meta.icc, `Color profile changed for ${file}`);
+          const rgba = image => image.ensureAlpha().raw().toBuffer();
+          assert((await rgba(source)).equals(await rgba(encoded)), `Pixel mismatch for ${file}`);
+        }
+      }
     }
   }
 }

@@ -1,4 +1,5 @@
 ---
+import { maskStyle } from '../lib/previews';
 import Icon from './Icon.astro';
 import { withBase } from '../lib/paths';
 import { productDescription } from '../lib/product';
@@ -22,7 +23,7 @@ const [lead, emphasis] = product.slogan.split('，');
           : <a class="text-link" href="#editor">查看编辑体验 <Icon name="arrow" size={15} /></a>}
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true"><span class="hero-turtle"></span></div>
+    <div class="hero-art" aria-hidden="true"><span class="hero-turtle" style={maskStyle}></span></div>
   </div>
 </section>
 <style>

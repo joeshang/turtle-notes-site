@@ -1,5 +1,6 @@
 ---
-import { screenshotURL } from '../lib/screenshots';
+import { screenPreviews } from '../lib/previews';
+import { screenshotName, screenshotURL } from '../lib/screenshots';
 
 interface Props { product: 'notes' | 'editor'; }
 const { product } = Astro.props;
@@ -43,12 +44,24 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
     <div data-panel={scene.id} hidden={scene.id !== 'app'}>
       {modes.map(mode => {
         const src = screenshotURL(product, scene.id, mode.id);
+        const variants = screenPreviews(screenshotName(product, scene.id, mode.id));
+        const alt = `${name}${mode.label}界面，${scene.detail}。`;
         return <a class="screenshot-link" href={src} target="_blank" rel="noopener"
           data-appearance={mode.id} hidden={mode.id !== 'light'}
           aria-label={`查看${name}「${scene.label}」${mode.label}原图（新窗口）`}>
-          <img class="app-screenshot" src={src} width={notes ? 2400 : 1980} height={1520}
-            alt={`${name}${mode.label}界面，${scene.detail}。`}
-            loading={notes && scene.id === 'app' && mode.id === 'light' ? 'eager' : 'lazy'} />
+          <template>
+            <picture>
+              {notes && <source type="image/webp" media="(max-width: 680px)"
+                srcset={variants.map(v => `${v.url} ${v.width}w`).join(', ')}
+                sizes="calc(100vw - 66px)" />}
+              <source type="image/webp" srcset={variants.at(-1)?.url} />
+              <img class="app-screenshot" src={src} width={notes ? 2400 : 1980} height={1520}
+                alt={alt} decoding="async" />
+            </picture>
+          </template>
+          {scene.id === 'app' && mode.id === 'light' && <noscript>
+            <img class="app-screenshot" src={src} width={notes ? 2400 : 1980} height={1520} alt={alt} />
+          </noscript>}
         </a>;
       })}
     </div>
@@ -66,8 +79,13 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
       for (const element of preview.querySelectorAll<HTMLElement>('[data-panel], [data-caption]')) {
         element.hidden = (element.dataset.panel ?? element.dataset.caption) !== scene;
       }
+      // A template keeps the preload scanner from fetching both themes or inactive scenes.
       for (const link of preview.querySelectorAll<HTMLElement>('[data-appearance]')) {
         link.hidden = link.dataset.appearance !== mode;
+        if (!link.hidden && !link.closest('[hidden]')) {
+          const template = link.querySelector('template');
+          if (template) template.replaceWith(template.content);
+        }
       }
       for (const button of preview.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.mode === mode || button.dataset.scene === scene));
@@ -85,6 +103,8 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
   }
 </script>
 <style>
+  .screenshot-link { aspect-ratio: 2400 / 1520; }
+  .editor-showcase .screenshot-link { aspect-ratio: 1980 / 1520; }
   .showcase-toolbar { gap: 12px; align-items: center; flex-wrap: wrap; }
   .preview-hint { display: none; }
   .preview-scenes { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }

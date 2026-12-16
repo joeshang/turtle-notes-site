@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readdir, rm } from 'node:fs/promises';
+import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 for (const product of ['notes', 'editor']) {
@@ -7,6 +7,11 @@ for (const product of ['notes', 'editor']) {
     env: { ...process.env, SITE_PRODUCT: product }, stdio: 'inherit',
   });
   const root = join('dist-sites', product);
+  // Only content-addressed assets are immutable. Pages, release data and originals stay fresh.
+  await writeFile(join(root, '_headers'), [
+    '/optimized/*', '  Cache-Control: public, max-age=31536000, immutable',
+    '/_astro/*', '  Cache-Control: public, max-age=31536000, immutable', '',
+  ].join('\n'));
   // The original GitHub Pages workflow is the sole owner of Sparkle feeds.
   const excluded = product === 'editor' ? ['updates', 'import', 'web-clipper'] : ['updates'];
   for (const dir of excluded) await rm(join(root, dir), { recursive: true, force: true });

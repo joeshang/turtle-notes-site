@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/paths';
+import { headerIcon, maskStyle } from '../lib/previews';
 import ProductHero from '../components/ProductHero.astro';
 import { target, product, siblingURL, siblingName } from '../lib/product';
 import Layout from '../layouts/Layout.astro';
@@ -20,11 +21,11 @@ import { products, webClipper } from '../data/site';
         <div class="hero-actions"><a class="button button-primary" href="#notes">探索龙龟笔记 <Icon name="arrow" size={16} /></a><a class="button button-outline" href="#editor">探索龙龟编辑器 <Icon name="arrow" size={16} /></a></div>
         <p class="hero-meta">Apple 平台原生 Markdown 渲染，轻快跟手，让写作流畅自然。</p>
       </div>
-      <div class="hero-art" aria-hidden="true"><span class="hero-turtle"></span></div>
+      <div class="hero-art" aria-hidden="true"><span class="hero-turtle" style={maskStyle}></span></div>
     </div>
     <div class="product-choice" id="download" aria-label="选择产品并下载">
       {products.map(item => <article>
-        <img src={withBase(item.icon)} width="52" height="52" alt="" />
+        <img src={headerIcon(item.id === 'editor').url} width="52" height="52" alt="" />
         <div class="product-card-copy"><h2>{item.chineseName}</h2><p>{item.description}</p></div>
         <div class="product-platforms">
           <a href={withBase(`/downloads/#${item.id}`)} aria-label={`前往${item.chineseName} macOS 下载页`} class="platform-link">macOS <Icon name="arrow" size={13} /></a>
