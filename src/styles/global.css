@@ -49,6 +49,8 @@
   .header-inner nav a:hover, .header-inner nav a[aria-current] { color: var(--accent); }
   .nav-cta { display: inline-flex; align-items: center; gap: 14px; padding: 8px 16px; border: 1px solid var(--border-strong); border-radius: 5px; font-size: 12px; }
   .nav-cta:hover { background: var(--surface-hover); }
+  .sibling-link { gap: 6px; min-height: 44px; white-space: nowrap; }
+  .sibling-link::before { content: ""; width: 1px; height: 18px; margin-right: 18px; background: var(--line); }
   .hero { position: relative; padding-top: 72px; }
   .hero-lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 40px; }
   .hero-copy { position: relative; z-index: 1; }
@@ -388,6 +390,8 @@
   @media (max-width: 800px) {
     .header-inner { height: auto; flex-wrap: wrap; gap: 6px 16px; padding-top: 16px; }
     .header-inner .theme-toggle { margin-left: auto; }
+    .sibling-link { font-size: 12px; }
+    .sibling-link::before { margin-right: 10px; }
     .header-inner nav { order: 1; flex-basis: 100%; justify-content: space-between; gap: 6px; font-size: 12px; }
     .header-inner nav a { display: flex; align-items: center; min-height: 44px; }
   }

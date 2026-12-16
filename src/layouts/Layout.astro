@@ -87,7 +87,7 @@ const navigation = product ? [
         </nav>
         <ThemeToggle />
         {product
-          ? product.release && <a class="nav-cta" href={product.release.downloadURL}>下载 macOS 版 <Icon name="down" size={15} /></a>
+          ? <a class="text-link sibling-link" href={siblingURL}>{siblingName} <Icon name="arrow" size={15} /></a>
           : <a class="nav-cta" href={withBase('/#download')}>获取应用 <Icon name="arrow" size={15} /></a>}
       </div>
     </header>
