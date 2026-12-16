@@ -27,7 +27,7 @@ npm run deploy:sites
 
 `cloudflare.config.ts` 将两个模式绑定到不同 Worker 和自定义域名。单独发布可运行 `npx cf deploy dist-sites/notes --mode notes` 或 `npx cf deploy dist-sites/editor --mode editor`。只上传静态文件，使用目录斜杠和自定义 404 页面。
 
-`sites.yml` 在 PR 上检查两站，主分支的 Pages 发布成功后重新校验公开 Release 并构建两站，也可在 main 手动触发。配置仓库变量 `CLOUDFLARE_ACCOUNT_ID` 和仓库密钥 `CLOUDFLARE_API_TOKEN` 才会自动上传，未配置时只校验。令牌仅供部署步骤使用，不放入仓库或网页。原 `pages.yml` 独立运行，App 发布流程无需等待 Cloudflare。
+`sites.yml` 在 PR 上检查两站，主分支的 Pages 发布成功后重新校验公开 Release 并构建两站，也可在 main 手动触发。配置仓库变量 `CLOUDFLARE_ACCOUNT_ID` 和仓库密钥 `CLOUDFLARE_API_TOKEN` 才会自动上传，未配置时只校验。在 Cloudflare 选择指定的两个 Worker，授予 Individual Workers Editor 权限即可。GitHub Actions 仅更新静态文件，保留已绑定的域名。首次绑定或更换域名请在本地执行部署。令牌仅供部署步骤使用，不放入仓库或网页。原 `pages.yml` 独立运行，App 发布流程无需等待 Cloudflare。
 
 ## 本地开发与检查
 

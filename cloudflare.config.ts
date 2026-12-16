@@ -6,7 +6,8 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: `turtle-${mode}-site`,
       compatibilityDate: '2026-12-01',
-      domains: [`${mode}.shellcosmos.com`],
+      // Existing bindings survive an assets-only update. The CI token has no zone permissions.
+      domains: process.env.GITHUB_ACTIONS === 'true' ? [] : [`${mode}.shellcosmos.com`],
       workersDev: false,
       assets: { htmlHandling: 'force-trailing-slash', notFoundHandling: '404-page' } as const,
     },

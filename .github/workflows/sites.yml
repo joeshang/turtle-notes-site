@@ -58,3 +58,16 @@ jobs:
             exit 0
           fi
           npm run deploy:sites
+          for product in notes editor; do
+            host="$product.shellcosmos.com"
+            for resource in index.html downloads/index.html sitemap.xml; do
+              url="https://$host/${resource%index.html}"
+              for delay in 0 3 8 15; do
+                sleep "$delay"
+                curl --fail --silent --show-error --retry 2 --max-time 30 "$url" -o "$RUNNER_TEMP/live"
+                if cmp -s "dist-sites/$product/$resource" "$RUNNER_TEMP/live"; then break; fi
+              done
+              cmp "dist-sites/$product/$resource" "$RUNNER_TEMP/live"
+              echo "Verified $url"
+            done
+          done
