@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import { withBase } from '../lib/paths';
+import { productDescription } from '../lib/product';
+import type { Product } from '../data/site';
+interface Props { product: Product }
+const { product } = Astro.props;
+const [lead, emphasis] = product.slogan.split('，');
+---
+<section class="hero container">
+  <div class="hero-lead">
+    <div class="hero-copy">
+      <h1>
+        <span class="hero-slogan">{lead}<span class="title-period">，</span></span>
+        <span class="hero-slogan"><span class="hero-emphasis">{emphasis}<span class="hand-line" aria-hidden="true"></span></span><span class="title-period">。</span></span>
+      </h1>
+      <p>{productDescription}</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={withBase(`/downloads/#${product.id}`)}><Icon name="down" size={17} />下载 macOS 版</a>
+        {product.id === 'notes'
+          ? <a class="button button-outline" href={withBase('/downloads/#ios')}>iPhone 和 iPad <Icon name="arrow" size={15} /></a>
+          : <a class="text-link" href="#editor">查看编辑体验 <Icon name="arrow" size={15} /></a>}
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><span class="hero-turtle"></span></div>
+  </div>
+</section>
+<style>
+  .hero { padding-top: clamp(32px, 4vw, 60px); }
+  .hero-copy p { max-width: 27em; margin-top: 22px; color: var(--muted); line-height: 1.85; text-wrap: pretty; }
+  .hero-actions { gap: 14px; }
+  .hero-art { max-width: 400px; transform: none; }
+  @media (max-width: 780px) { .hero-actions { gap: 10px; } }
+</style>

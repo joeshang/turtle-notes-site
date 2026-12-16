@@ -3,15 +3,19 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 
-const root = resolve('dist');
-const base = '/turtle-notes-site/';
-const pages = ['index.html', 'privacy/index.html', 'support/index.html', 'downloads/index.html', 'changelog/index.html', 'web-clipper/index.html', 'import/index.html', '404.html'];
+const product = process.argv[2];
+assert(!product || ['notes', 'editor'].includes(product));
+const origin = product ? `https://${product}.shellcosmos.com` : 'https://joeshang.github.io';
+const root = product ? resolve('dist-sites', product) : resolve('dist');
+const base = product ? '/' : '/turtle-notes-site/';
+const pages = ['index.html', 'privacy/index.html', 'support/index.html', 'downloads/index.html', 'changelog/index.html', '404.html'];
+if (product !== 'editor') pages.push('web-clipper/index.html', 'import/index.html');
 let checked = 0;
 async function checkRef(ref, current) {
   ref = ref.replaceAll('&amp;', '&');
   if (/^(?:https?:|mailto:|data:)/.test(ref)) return;
   assert(ref.startsWith(base) || ref.startsWith('#'), `Reference escapes the Pages base: ${ref}`);
-  const url = new URL(ref, `https://joeshang.github.io${base}${current}`);
+  const url = new URL(ref, `${origin}${base}${current}`);
   let target = resolve(root, decodeURIComponent(url.pathname.slice(base.length)));
   if ((await stat(target)).isDirectory()) target = join(target, 'index.html');
   if (url.hash) {
@@ -22,6 +26,12 @@ async function checkRef(ref, current) {
 }
 for (const page of pages) {
   const html = await readFile(join(root, page), 'utf8');
+  if (product) {
+    assert(!html.includes('joeshang.github.io/turtle-notes-site/'), page);
+    if (page === '404.html') assert(html.includes('noindex'));
+    else assert(html.includes(`rel="canonical" href="${origin}/${page.replace(/index\.html$/, '')}"`), page);
+    assert(html.includes(`property="og:image" content="${origin}/images/${product}-app.png`), page);
+  }
   assert.match(html, /<html lang="zh-CN"/);
   assert.match(html, /<title>[^<]+<\/title>/);
   assert.match(html, /name="description"/);
@@ -33,7 +43,7 @@ for (const page of pages) {
     const width = Number(match[0].match(/\bwidth="(\d+)"/)?.[1]);
     const height = Number(match[0].match(/\bheight="(\d+)"/)?.[1]);
     if (!src?.startsWith(base) || !width || !height) continue;
-    const imageURL = new URL(src, 'https://joeshang.github.io');
+    const imageURL = new URL(src, origin);
     if (!imageURL.pathname.endsWith('.png')) continue;
     const bytes = await readFile(join(root, imageURL.pathname.slice(base.length)));
     const actualWidth = bytes.readUInt32BE(16), actualHeight = bytes.readUInt32BE(20);
@@ -55,26 +65,40 @@ async function inspect(dir) {
 }
 await inspect(root);
 const home = await readFile(join(root, 'index.html'), 'utf8');
-assert.match(home, /龙龟载文，/);
-assert.match(home, /落笔成章/);
-const notes = home.split('id="notes"')[1]?.split('id="editor"')[0] ?? '';
-const features = [...notes.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
-assert.equal(features.length, 8, 'Expected eight Notes features');
-assert(notes.indexOf('</figure>') >= 0 && notes.indexOf('</figure>') < features[0].index, 'Notes screenshots must precede the feature list');
-assert(features.some(([, item]) => item.includes('双向链接') && item.includes('全库关系图')), 'Keep links and graph in one feature');
-assert.doesNotMatch(notes, /新版预览|今日笔记|仍在开发中/);
+if (product) {
+  const other = product === 'notes' ? 'editor' : 'notes';
+  assert(home.includes(`href="https://${other}.shellcosmos.com/"`));
+  assert(!home.includes(`id="${other}"`));
+  assert(!home.includes('class="product-choice"'));
+  assert(!(await readdir(root)).includes('updates'));
+  if (product === 'editor') {
+    assert(!(await readdir(root)).some(dir => ['web-clipper', 'import'].includes(dir)));
+    assert(!home.includes('龙龟剪藏'));
+  }
+}
+if (product !== 'notes') {
+  assert.match(home, /龙龟载文/);
+  assert.match(home, /落笔成章/);
+}
+if (product !== 'editor') {
+  const notes = home.split('id="notes"')[1]?.split('id="editor"')[0] ?? '';
+  const features = [...notes.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(features.length, 8, 'Expected eight Notes features');
+  assert(notes.indexOf('</figure>') >= 0 && notes.indexOf('</figure>') < features[0].index, 'Notes screenshots must precede the feature list');
+  assert(features.some(([, item]) => item.includes('双向链接') && item.includes('全库关系图')), 'Keep links and graph in one feature');
+  assert.doesNotMatch(notes, /新版预览|今日笔记|仍在开发中/);
+}
 const releases = JSON.parse(await readFile('src/data/releases.json', 'utf8'));
 const changelog = await readFile(join(root, 'changelog/index.html'), 'utf8');
 const downloadPage = await readFile(join(root, 'downloads/index.html'), 'utf8');
 assert(downloadPage.includes(`href="${base}changelog/"`), 'Download page must link to the changelog');
 const changelogSource = await readFile('CHANGELOG.md', 'utf8');
 for (const [, version] of changelogSource.matchAll(/^## \[([\d.]+)\]/gm)) assert(changelog.includes(version), `Missing changelog version ${version}`);
-for (const id of ['notes', 'editor']) {
+for (const id of product ? [product] : ['notes', 'editor']) {
   assert(home.includes(`href="${base}downloads/#${id}"`), `${id}: homepage must navigate to its section on the shared download page`);
   if (releases[id]) {
     const href = `href="${releases[id].downloadURL}"`;
     assert(!home.includes(href), `${id}: installer links belong on the download page`);
-    const downloadPage = await readFile(join(root, 'downloads/index.html'), 'utf8');
     assert(downloadPage.includes(href), `${id}: download details must offer the same installer`);
     assert(downloadPage.includes(`href="${releases[id].checksumURL}"`), `${id}: missing checksum download`);
   }
@@ -88,16 +112,23 @@ for (const id of ['notes', 'editor']) {
     }
   }
 }
-for (const page of [home, downloadPage]) {
-  assert(page.split('</main>')[0].includes(`href="${base}import/"`), 'Missing link to the import guide in the main content');
-}
-const guide = await readFile(join(root, 'import/index.html'), 'utf8');
-// The Mac import dialog links directly to these sections.
-for (const source of ['notion', 'evernote', 'onenote', 'apple-notes', 'apple-journal', 'logseq', 'obsidian', 'day-one', 'bear', 'markdown']) {
-  assert(guide.includes(`id="${source}"`), `Missing Mac import guide anchor: ${source}`);
+if (product !== 'editor') {
+  const privacy = await readFile(join(root, 'web-clipper/privacy/index.html'), 'utf8');
+  assert(privacy.includes('href="../"'));
+  for (const page of [home, downloadPage]) {
+    assert(page.split('</main>')[0].includes(`href="${base}import/"`), 'Missing link to the import guide in the main content');
+  }
+  const guide = await readFile(join(root, 'import/index.html'), 'utf8');
+  // The Mac import dialog links directly to these sections.
+  for (const source of ['notion', 'evernote', 'onenote', 'apple-notes', 'apple-journal', 'logseq', 'obsidian', 'day-one', 'bear', 'markdown']) {
+    assert(guide.includes(`id="${source}"`), `Missing Mac import guide anchor: ${source}`);
+  }
 }
 const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
-assert.match(sitemap, /https:\/\/joeshang.github.io\/turtle-notes-site\/privacy\//);
+for (const page of pages.filter(path => path !== '404.html')) {
+  assert(sitemap.includes(`<loc>${origin}${base}${page.replace(/index\.html$/, '')}</loc>`), page);
+}
+if (product === 'editor') assert.doesNotMatch(sitemap, /web-clipper|\/import\//);
 const robots = await readFile(join(root, 'robots.txt'), 'utf8');
-assert.match(robots, /Sitemap: https:\/\/joeshang.github.io\/turtle-notes-site\/sitemap.xml/);
-console.log(`Verified ${pages.length} project Pages routes and ${checked} links/assets, including CSS and day/night screenshots.`);
+assert(robots.includes(`Sitemap: ${origin}${base}sitemap.xml`));
+console.log(`Verified ${pages.length} routes and ${checked} links/assets for ${origin}${base}`);

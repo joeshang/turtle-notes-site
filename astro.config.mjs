@@ -1,10 +1,15 @@
 import { defineConfig } from 'astro/config';
 
-// Project Pages has a mandatory repository prefix, including for local QA.
+const product = process.env.SITE_PRODUCT;
+if (product && !['notes', 'editor'].includes(product)) throw new Error('Invalid SITE_PRODUCT');
+
+// The original Pages build and release receipt always stay in dist/.
 export default defineConfig({
-  site: 'https://joeshang.github.io',
-  base: '/turtle-notes-site',
+  site: product ? `https://${product}.shellcosmos.com` : 'https://joeshang.github.io',
+  base: product ? '/' : '/turtle-notes-site',
+  outDir: product ? `./dist-sites/${product}` : './dist',
   output: 'static',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  vite: { define: { 'import.meta.env.SITE_PRODUCT': JSON.stringify(product || 'pages') } },
 });
