@@ -84,6 +84,7 @@ export const faqs = [
     answer: '如果你想长期积累笔记、使用文件夹、标签和双向链接，选择龙龟笔记；如果你希望直接打开并编辑独立 Markdown 文件，选择龙龟编辑器。两款 App 可以独立使用，也可以同时安装。',
   },
   {
+    notesOnly: true,
     question: '文件夹和标签有什么区别？',
     answer: '每篇笔记有一个存放位置，可以是收件箱，也可以是嵌套文件夹。正文里可以写多个标签。比如在旅行笔记里写下 #摄影/街头，选中父标签「摄影」也能找到它。修改正文中的标签后，分类会随之更新。',
   },
@@ -96,14 +97,17 @@ export const faqs = [
     answer: '两款 App 共用 Markdown 编辑能力，支持标题、任务清单、表格、公式和 Mermaid，可切换渲染与源码视图，并支持 Markdown 及引用的本地附件、PDF 导出。',
   },
   {
+    notesOnly: true,
     question: '整本笔记可以一起带走吗？',
     answer: '在 Mac 上选择「导出全部笔记」，可以得到保留文件夹层级的 Markdown 文件和附件，离线也能阅读。要在龙龟笔记里恢复整个笔记库，请选择完整备份。只想分享一篇文章时，可以单独导出 PDF。',
   },
   {
+    notesOnly: true,
     question: '网页发布和 Agent 集成会自动共享笔记吗？',
     answer: '不会。在 Mac 上，你可以先在本机预览网页，配置自己的 Cloudflare 账户后再发布选中的笔记和引用的附件。连接 Agent 时，在「设置 → Agent 集成」中复制 MCP 配置，默认只读。只读仍允许客户端读取笔记，请只连接你信任的客户端。',
   },
   {
+    notesOnly: true,
     question: '支持哪些设备？现在可以下载吗？',
     answer: `${macOSAvailability}。点击首页的 macOS 下载按钮可进入统一下载页，选择相应安装包。龙龟笔记另有 iPhone 与 iPad 版本，需要 iOS ${notesIOS.minimumIOS} 或更新版本；${iosDownloadLinks.length ? '正式下载入口见笔记下载页。' : 'iOS 版公开下载仍在准备中。'}`,
   },

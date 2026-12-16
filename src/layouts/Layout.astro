@@ -2,14 +2,23 @@
 import { withBase } from '../lib/paths';
 import { screenshotURL } from '../lib/screenshots';
 import '../styles/global.css';
+import { target, product, productDescription, siblingURL, siblingName } from '../lib/product';
 import { brand } from '../data/site';
 import Icon from '../components/Icon.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 interface Props { title?: string; description?: string; noindex?: boolean; }
-const { title = '龙龟载文，落笔成章', description = brand.description, noindex = false } = Astro.props;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const image = Astro.site ? new URL(screenshotURL('notes', 'app', 'light'), Astro.site) : undefined;
+const { title = '龙龟载文，落笔成章', description = product ? productDescription : brand.description, noindex = false } = Astro.props;
+const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const image = Astro.site ? new URL(screenshotURL(product?.id ?? 'notes', 'app', 'light'), Astro.site) : undefined;
 const path = Astro.url.pathname;
+const name = product?.chineseName ?? '龙龟';
+const icon = withBase(product?.icon ?? '/images/app-icon.png');
+const navigation = product ? [
+  ['功能', '/#' + product.id],
+  ...(target === 'notes' ? [['网页剪藏', '/web-clipper/']] : []),
+  ['更新日志', '/changelog/'],
+  ['支持', '/support/'],
+] : [['龙龟笔记', '/#notes'], ['龙龟编辑器', '/#editor'], ['龙龟剪藏', '/web-clipper/'], ['支持', '/support/']];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -25,44 +34,44 @@ const path = Astro.url.pathname;
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | 龙龟</title>
+    <title>{title} | {name}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fafbfc" />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:site_name" content="龙龟 · 笔记与编辑器" />
+    <meta property="og:site_name" content={product?.chineseName ?? '龙龟 · 笔记与编辑器'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     {image && <meta property="og:image" content={image} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <link rel="apple-touch-icon" href={withBase('/images/app-icon.png')} />
+    <link rel="icon" href={product ? icon : withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={icon} />
   </head>
   <body>
     <a href="#main" class="skip-link">跳到正文</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a href={withBase('/')} class="brand" aria-label="龙龟首页">
-          <img src={withBase('/images/app-icon.png')} width="38" height="38" alt="" />
-          <span>龙龟<small>笔记与编辑器</small></span>
+        <a href={withBase('/')} class="brand" aria-label={name + '首页'}>
+          <img src={icon} width="38" height="38" alt="" />
+          <span>{name}<small>{product?.name ?? '笔记与编辑器'}</small></span>
         </a>
         <nav aria-label="主导航">
-          <a href={withBase('/#notes')}>龙龟笔记</a><a href={withBase('/#editor')}>龙龟编辑器</a>
-          <a href={withBase('/web-clipper/')} aria-current={path === withBase('/web-clipper/') ? 'page' : undefined}>龙龟剪藏</a>
-          <a href={withBase('/support/')} aria-current={path === withBase('/support/') ? 'page' : undefined}>支持</a>
+          {navigation.map(([label, href]) =>
+            <a href={withBase(href)} aria-current={path === withBase(href) ? 'page' : undefined}>{label}</a>
+          )}
         </nav>
         <ThemeToggle />
-        <a class="nav-cta" href={withBase('/downloads/')}>获取应用 <Icon name="arrow" size={15} /></a>
+        <a class="nav-cta" href={withBase('/downloads/')}>{product ? '下载' : '获取应用'} <Icon name="arrow" size={15} /></a>
       </div>
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer container">
       <div class="footer-inner">
         <span class="footer-copyright">© {new Date().getFullYear()} 龙龟</span>
-        <nav aria-label="页脚导航"><a href={withBase('/import/')}>导入指南</a><a href={withBase('/support/')}>联系开发者</a><a href={withBase('/privacy/')}>隐私政策</a></nav>
+        <nav aria-label="页脚导航"> {product && <a href={siblingURL}>{siblingName}</a>}{target !== 'editor' && <a href={withBase('/import/')}>导入指南</a>}<a href={withBase('/support/')}>联系开发者</a><a href={withBase('/privacy/')}>隐私政策</a></nav>
       </div>
     </footer>
   </body>

@@ -4,7 +4,30 @@
 
 龙龟笔记与龙龟编辑器的独立 Astro 静态站点，同时介绍配套的龙龟剪藏 Chrome 扩展。官网源码在本仓库根目录维护；App 源码、签名、公证和内部构建记录独立管理。
 
-目标地址：<https://joeshang.github.io/turtle-notes-site/>。
+## 产品站与兼容站
+
+| 站点 | 部署目标 | 构建目录 |
+| --- | --- | --- |
+| [龙龟笔记](https://notes.shellcosmos.com/)（含剪藏和导入指南） | `turtle-notes-site` Worker | `dist-sites/notes/` |
+| [龙龟编辑器](https://editor.shellcosmos.com/) | `turtle-editor-site` Worker | `dist-sites/editor/` |
+| [GitHub Pages](https://joeshang.github.io/turtle-notes-site/)（双产品及 Sparkle） | GitHub Actions Pages | `dist/` |
+
+三套站点共用 Astro 页面、组件和发行数据。产品站使用根路径和独立的 canonical、站点地图、图标及分享预览。两款应用的 DMG 和 SHA-256 文件继续使用 GitHub Releases。只有原 GitHub Pages 站点发布更新清单及部署回执。
+
+### Workers Static Assets
+
+在 Node.js 24 下运行 `npm ci`。可分别用 `SITE_PRODUCT=notes npm run dev` 和 `SITE_PRODUCT=editor npm run dev` 预览。发布命令如下。
+
+```sh
+npm run build:sites
+npm run dry-run:sites
+# 确认账号及 shellcosmos.com 区域已激活后执行
+npm run deploy:sites
+```
+
+`cloudflare.config.ts` 将两个模式绑定到不同 Worker 和自定义域名。单独发布可运行 `npx cf deploy dist-sites/notes --mode notes` 或 `npx cf deploy dist-sites/editor --mode editor`。只上传静态文件，使用目录斜杠和自定义 404 页面。
+
+`sites.yml` 在 PR 上检查两站，主分支的 Pages 发布成功后重新校验公开 Release 并构建两站，也可在 main 手动触发。配置仓库变量 `CLOUDFLARE_ACCOUNT_ID` 和仓库密钥 `CLOUDFLARE_API_TOKEN` 才会自动上传，未配置时只校验。令牌仅供部署步骤使用，不放入仓库或网页。原 `pages.yml` 独立运行，App 发布流程无需等待 Cloudflare。
 
 ## 本地开发与检查
 

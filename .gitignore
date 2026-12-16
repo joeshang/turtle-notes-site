@@ -4,3 +4,5 @@ dist/
 .wrangler/
 src/data/releases.json.tmp
 public/updates/
+.cloudflare/
+dist-sites/
