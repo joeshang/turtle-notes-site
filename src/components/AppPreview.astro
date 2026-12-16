@@ -1,6 +1,5 @@
 ---
 import { mobileMedia, mobileSizes, screenshotSources } from '../lib/previews';
-import { placeholder } from '../lib/inline-images';
 import { screenshotName, screenshotURL } from '../lib/screenshots';
 
 interface Props { product: 'notes' | 'editor'; }
@@ -43,13 +42,12 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
   </div>
   {scenes.map(scene =>
     <div data-panel={scene.id} hidden={scene.id !== 'app'}>
-      {modes.map(async mode => {
+      {modes.map(mode => {
         const src = screenshotURL(product, scene.id, mode.id);
         const file = screenshotName(product, scene.id, mode.id);
         const sources = screenshotSources(file);
-        const backdrop = await placeholder(file);
         const alt = `${name}${mode.label}界面，${scene.detail}。`;
-        return <a class="screenshot-link" href={src} style={{ '--preview': backdrop }} target="_blank" rel="noopener"
+        return <a class="screenshot-link" href={src} target="_blank" rel="noopener"
           data-appearance={mode.id} hidden={mode.id !== 'light'}
           aria-label={`查看${name}「${scene.label}」${mode.label}原图（新窗口）`}>
           <template>
@@ -73,24 +71,29 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
   </figcaption>}
 </figure>
 <script>
-  function showPicture(link: HTMLAnchorElement, template: HTMLTemplateElement) {
+  function loadPicture(link: HTMLAnchorElement, template: HTMLTemplateElement, refresh: () => void) {
     const content = template.content.cloneNode(true) as DocumentFragment;
     const image = content.querySelector('img')!;
     let attempts = 0;
-    image.addEventListener('load', () => {
+    image.addEventListener('load', async () => {
+      // Keep the current screenshot visible until the replacement can be painted.
+      await image.decode().catch(() => {});
+      if (!image.isConnected || !image.naturalWidth) return;
       link.dataset.state = 'ready';
+      refresh();
     });
     image.addEventListener('error', () => {
       link.dataset.state = 'loading';
       if (attempts >= 2) {
         link.dataset.state = 'unavailable';
+        refresh();
         return;
       }
       const failed = new URL(image.currentSrc || image.src);
       const attempt = ++attempts;
       window.setTimeout(() => {
         if (image.naturalWidth || !image.isConnected) return;
-        if (link.closest('[hidden]')) {
+        if (!link.hasAttribute('data-requested')) {
           // Restart on demand instead of retrying a scene the reader left.
           link.replaceChildren(template);
           return;
@@ -110,19 +113,24 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
     let scene = 'app';
     function update() {
       const mode = chosen ?? document.documentElement.dataset.theme ?? 'light';
+      const next = preview.querySelector<HTMLAnchorElement>(
+        `[data-panel="${scene}"] [data-appearance="${mode}"]`
+      )!;
+      for (const button of preview.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode || button.dataset.scene === scene));
+      }
+      preview.querySelector('[data-requested]')?.removeAttribute('data-requested');
+      next.setAttribute('data-requested', '');
+      const template = next.querySelector('template');
+      if (template) loadPicture(next, template, update);
+      if (next.dataset.state === 'loading' && preview.querySelector(
+        '[data-panel]:not([hidden]) [data-appearance]:not([hidden])[data-state="ready"]'
+      )) return;
       for (const element of preview.querySelectorAll<HTMLElement>('[data-panel], [data-caption]')) {
         element.hidden = (element.dataset.panel ?? element.dataset.caption) !== scene;
       }
-      // A template keeps the preload scanner from fetching both themes or inactive scenes.
       for (const link of preview.querySelectorAll<HTMLAnchorElement>('[data-appearance]')) {
-        link.hidden = link.dataset.appearance !== mode;
-        if (!link.hidden && !link.closest('[hidden]')) {
-          const template = link.querySelector('template');
-          if (template) showPicture(link, template);
-        }
-      }
-      for (const button of preview.querySelectorAll('button')) {
-        button.setAttribute('aria-pressed', String(button.dataset.mode === mode || button.dataset.scene === scene));
+        link.hidden = link !== next;
       }
     }
     for (const button of preview.querySelectorAll('button')) {
@@ -138,20 +146,11 @@ const modes = [{ id: 'light', label: '日间' }, { id: 'dark', label: '夜间' }
 </script>
 <style>
   .screenshot-link { position: relative; aspect-ratio: 2400 / 1520; }
-  .screenshot-link::before {
-    content: ""; position: absolute; inset: -8px; background: var(--preview) center / cover;
-    filter: blur(8px); pointer-events: none;
-  }
-  .screenshot-link picture { position: relative; display: block; opacity: 0; }
-  .screenshot-link[data-state="ready"] picture { opacity: 1; }
-  .screenshot-link[data-state="ready"]::before { opacity: 0; }
-  .screenshot-link noscript img { position: relative; }
+  .screenshot-link picture { display: block; }
+  .screenshot-link:not([data-state="ready"]) picture { visibility: hidden; }
   .screenshot-link[data-state="unavailable"]::after {
     content: "截图加载失败，点击查看原图"; position: absolute; inset: 0; display: grid;
     place-items: center; color: var(--ink); background: var(--surface);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .screenshot-link picture, .screenshot-link::before { transition: opacity 160ms ease; }
   }
   .editor-showcase .screenshot-link { aspect-ratio: 1980 / 1520; }
   .showcase-toolbar { gap: 12px; align-items: center; flex-wrap: wrap; }

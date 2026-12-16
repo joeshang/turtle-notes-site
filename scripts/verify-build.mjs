@@ -73,6 +73,7 @@ async function inspect(dir) {
 }
 await inspect(root);
 const home = await readFile(join(root, 'index.html'), 'utf8');
+assert.doesNotMatch(home, /--preview:|data:image\/webp;base64,/, 'Do not inline blurred screenshot placeholders');
 if (product) {
   const other = product === 'notes' ? 'editor' : 'notes';
   assert(home.includes(`href="https://${other}.shellcosmos.com/"`));

@@ -12,8 +12,3 @@ export async function inlineIcon(file: string) {
   const png = await roundedIcon(file, 96).png({ palette: true, quality: 80, dither: 0, compressionLevel: 9 }).toBuffer();
   return `data:image/png;base64,${png.toString('base64')}`;
 }
-
-export async function placeholder(file: string) {
-  const tiny = await sharp(`public/images/${file}.png`).resize(26).blur(0.7).webp({ quality: 35 }).toBuffer();
-  return `url("data:image/webp;base64,${tiny.toString('base64')}")`;
-}
